@@ -1,4 +1,4 @@
-// Evaluation engine – paper-aware, section-by-section scoring
+// Động cơ đánh giá – nhận biết bài thi, chấm điểm từng phần
 // evaluateLog(actionLog, studentNotes, paper) → { total, maxMarks, grade, sections, feedback }
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -49,8 +49,8 @@ function scoreRateClock(log, notes, q) {
     criteria.push(crit(
         hasThio && hasAcid ? "pass" : "fail",
         hasThio && hasAcid
-            ? "✅ Mixed Na₂S₂O₃ with HCl – core reaction performed"
-            : "❌ Did not add both Na₂S₂O₃ (FA 1) and HCl (FA 2)",
+            ? "✅ Hòa trộn Na₂S₂O₃ với HCl – thực hiện phản ứng cốt lõi"
+            : "❌ Không thêm cả Na₂S₂O₃ (FA 1) và HCl (FA 2)",
         hasThio && hasAcid ? 2 : 0
     ));
 
@@ -60,8 +60,8 @@ function scoreRateClock(log, notes, q) {
     criteria.push(crit(
         started > 0 && stopped > 0 ? "pass" : started > 0 ? "partial" : "fail",
         started > 0 && stopped > 0
-            ? `✅ Stop-clock started and stopped (${stopped} timed run${stopped > 1 ? "s" : ""})`
-            : started > 0 ? "⚠️ Clock started but never stopped" : "❌ Stop-clock not used",
+            ? `✅ Đồng hồ dừng được khởi động và dừng (${stopped} lần chạy được định thời${stopped > 1 ? "s" : ""})`
+            : started > 0 ? "⚠️ Đồng hồ được khởi động nhưng không bao giờ dừng" : "❌ Không sử dụng đồng hồ dừng",
         started > 0 && stopped > 0 ? 2 : started > 0 ? 1 : 0
     ));
 
@@ -69,9 +69,9 @@ function scoreRateClock(log, notes, q) {
     const expts = stopped;
     criteria.push(crit(
         expts >= 5 ? "pass" : expts >= 3 ? "partial" : "fail",
-        expts >= 5 ? `✅ ${expts} experiments performed (5 required for full marks)`
-                   : expts >= 3 ? `⚠️ Only ${expts}/5 experiments performed`
-                   : `❌ Fewer than 3 experiments performed (${expts} found)`,
+        expts >= 5 ? `✅ ${expts} thí nghiệm được thực hiện (cần 5 để đạt điểm tối đa)`
+                   : expts >= 3 ? `⚠️ Chỉ ${expts}/5 thí nghiệm được thực hiện`
+                   : `❌ Thực hiện ít hơn 3 thí nghiệm (${expts} tìm thấy)`,
         expts >= 5 ? 3 : expts >= 3 ? 2 : expts >= 1 ? 1 : 0
     ));
 
@@ -80,8 +80,8 @@ function scoreRateClock(log, notes, q) {
     criteria.push(crit(
         usedWater ? "pass" : "warn",
         usedWater
-            ? "✅ Distilled water used to vary concentration"
-            : "⚠️ No distilled water added (needed to maintain constant total volume)",
+            ? "✅ Sử dụng nước cất để thay đổi nồng độ"
+            : "⚠️ Không thêm nước cất (cần để duy trì thể tích tổng không đổi)",
         usedWater ? 2 : 0
     ));
 
@@ -89,7 +89,7 @@ function scoreRateClock(log, notes, q) {
     const hasTable = log.some(a => a.action === "add_table" || (a.details || "").includes("table"));
     criteria.push(crit(
         hasTable ? "pass" : "warn",
-        hasTable ? "✅ Results table recorded in Data tab" : "⚠️ No results table found in Data tab",
+        hasTable ? "✅ Bảng kết quả được ghi trong tab Dữ liệu" : "⚠️ Không tìm thấy bảng kết quả trong tab Dữ liệu",
         hasTable ? 2 : 0
     ));
 
@@ -97,8 +97,8 @@ function scoreRateClock(log, notes, q) {
     const notesRate = notesMatch(notes, /1000\s*\/\s*t|relative rate|1\/t|rate\s*=/, "1000/", "rate");
     criteria.push(crit(
         notesRate ? "pass" : "warn",
-        notesRate ? "✅ Rate (1000/t) calculation shown in answer booklet"
-                  : "⚠️ No rate calculation visible in answer booklet",
+        notesRate ? "✅ Tốc độ (1000/t) tính toán được hiển thị trong sổ trả lời"
+                  : "⚠️ Không thấy tính toán tốc độ trong sổ trả lời",
         notesRate ? 2 : 0
     ));
 
@@ -106,7 +106,7 @@ function scoreRateClock(log, notes, q) {
     const hasGraph = log.some(a => a.action === "add_graph");
     criteria.push(crit(
         hasGraph ? "pass" : "warn",
-        hasGraph ? "✅ Graph plotted in Data tab" : "⚠️ No graph plotted in Data tab",
+        hasGraph ? "✅ Đồ thị được vẽ trong tab Dữ liệu" : "⚠️ Không vẽ đồ thị trong tab Dữ liệu",
         hasGraph ? 2 : 0
     ));
 
@@ -115,8 +115,8 @@ function scoreRateClock(log, notes, q) {
     criteria.push(crit(
         burettePrecision ? "pass" : "warn",
         burettePrecision
-            ? "✅ Volume recorded to 0.05 cm³ precision (e.g. 25.00 cm³)"
-            : "⚠️ Precision: volumes should be recorded to 0.05 cm³ (e.g. 25.00 or 12.50 cm³)",
+            ? "✅ Thể tích ghi đến độ chính xác 0.05 cm³ (vd: 25.00 cm³)"
+            : "⚠️ Độ chính xác: thể tích nên ghi đến 0.05 cm³ (vd: 25.00 hoặc 12.50 cm³)",
         burettePrecision ? 2 : 0
     ));
 
@@ -130,9 +130,9 @@ function scoreTitration(log, notes, q) {
     const addCount = log.filter(a => a.action === "add_chemical").length;
     criteria.push(crit(
         addCount >= 3 ? "pass" : addCount >= 1 ? "partial" : "fail",
-        addCount >= 3 ? `✅ ${addCount} chemical additions recorded (rough + accurate titrations)`
-                     : addCount >= 1 ? `⚠️ Only ${addCount} addition(s) – need rough + ≥2 accurate titrations`
-                     : "❌ No chemicals added",
+        addCount >= 3 ? `✅ ${addCount} lần thêm hóa chất được ghi (thô + chuẩn độ chính xác)`
+                     : addCount >= 1 ? `⚠️ Chỉ ${addCount} lần thêm – cần thô + ≥2 chuẩn độ chính xác`
+                     : "❌ Không thêm hóa chất",
         addCount >= 3 ? 3 : addCount >= 1 ? 1 : 0
     ));
 
@@ -141,7 +141,7 @@ function scoreTitration(log, notes, q) {
         log.some(a => (a.details || "").toLowerCase().includes("indicator"));
     criteria.push(crit(
         usedIndicator ? "pass" : "warn",
-        usedIndicator ? "✅ Indicator used" : "⚠️ No indicator recorded – needed for endpoint detection",
+        usedIndicator ? "✅ Sử dụng chỉ thị" : "⚠️ Không ghi chỉ thị – cần để phát hiện điểm cuối",
         usedIndicator ? 1 : 0
     ));
 
@@ -149,8 +149,8 @@ function scoreTitration(log, notes, q) {
     const notesHasTitre = notesMatch(notes, /\d+\.\d{2}/, "titre", "cm³", "cm3", "burette");
     criteria.push(crit(
         notesHasTitre ? "pass" : "warn",
-        notesHasTitre ? "✅ Burette readings / titre values in answer booklet"
-                      : "⚠️ No titration data found in answer booklet",
+        notesHasTitre ? "✅ Đọc burette / giá trị titre trong sổ trả lời"
+                      : "⚠️ Không tìm thấy dữ liệu chuẩn độ trong sổ trả lời",
         notesHasTitre ? 2 : 0
     ));
 
@@ -158,7 +158,7 @@ function scoreTitration(log, notes, q) {
     const notesMean = notesMatch(notes, "mean", "average", /mean titre/i);
     criteria.push(crit(
         notesMean ? "pass" : "warn",
-        notesMean ? "✅ Mean titre calculated in answer booklet" : "⚠️ Mean titre not shown in answer booklet",
+        notesMean ? "✅ Titre trung bình tính toán trong sổ trả lời" : "⚠️ Không hiển thị titre trung bình trong sổ trả lời",
         notesMean ? 2 : 0
     ));
 
@@ -167,8 +167,8 @@ function scoreTitration(log, notes, q) {
     criteria.push(crit(
         burettePrecision ? "pass" : "warn",
         burettePrecision
-            ? "✅ Burette readings to 0.05 cm³ precision (e.g. 23.45 or 23.50 cm³)"
-            : "⚠️ Precision: burette readings must end in 0 or 5 (e.g. 12.45, 12.50 cm³)",
+            ? "✅ Đọc burette đến độ chính xác 0.05 cm³ (vd: 23.45 hoặc 23.50 cm³)"
+            : "⚠️ Độ chính xác: đọc burette phải kết thúc bằng 0 hoặc 5 (vd: 12.45, 12.50 cm³)",
         burettePrecision ? 1 : 0
     ));
 
@@ -176,17 +176,17 @@ function scoreTitration(log, notes, q) {
     const notesMol = notesMatch(notes, /mol|n\s*=|conc/i, "moles", "amount");
     criteria.push(crit(
         notesMol ? "pass" : "warn",
-        notesMol ? "✅ Moles/concentration calculation in answer booklet"
-                 : "⚠️ No moles calculation in answer booklet",
+        notesMol ? "✅ Tính toán mol/nồng độ trong sổ trả lời"
+                 : "⚠️ Không có tính toán mol trong sổ trả lời",
         notesMol ? 2 : 0
     ));
 
-    // Transfer / pipette used
+    // Chuyển / pipette được sử dụng
     const hasPipette = has(log, "pipette") || log.some(a => a.action === "transfer");
     criteria.push(crit(
         hasPipette ? "pass" : "warn",
-        hasPipette ? "✅ Transfer / pipette operation recorded"
-                   : "⚠️ No pipette/transfer to conical flask recorded",
+        hasPipette ? "✅ Ghi hoạt động chuyển / pipette"
+                   : "⚠️ Không ghi pipette/chuyển sang bình nón",
         hasPipette ? 1 : 0
     ));
 
@@ -199,33 +199,33 @@ function scoreCrystallisation(log, notes, q) {
     const heatCount = countAction(log, "heat");
     criteria.push(crit(
         heatCount >= 2 ? "pass" : heatCount === 1 ? "partial" : "fail",
-        heatCount >= 2 ? `✅ Heated to constant mass (${heatCount} heatings recorded)`
-                       : heatCount === 1 ? "⚠️ Heated once – heat again to confirm constant mass"
-                       : "❌ Sample not heated",
+        heatCount >= 2 ? `✅ Đun đến khối lượng không đổi (${heatCount} lần đun được ghi)`
+                       : heatCount === 1 ? "⚠️ Đun một lần – đun lại để xác nhận khối lượng không đổi"
+                       : "❌ Không đun mẫu",
         heatCount >= 2 ? 3 : heatCount === 1 ? 1 : 0
     ));
 
     const weighCount = countAction(log, "weigh");
     criteria.push(crit(
         weighCount >= 3 ? "pass" : weighCount >= 2 ? "partial" : "fail",
-        weighCount >= 3 ? `✅ Weighed before, during and after heating (${weighCount} weighings)`
-                       : weighCount >= 2 ? `⚠️ ${weighCount} weighings recorded (need crucible + sample + residue)`
-                       : "❌ Mass not measured",
+        weighCount >= 3 ? `✅ Cân trước, trong và sau khi đun (${weighCount} lần cân)`
+                       : weighCount >= 2 ? `⚠️ ${weighCount} lần cân được ghi (cần chén + mẫu + cặn)`
+                       : "❌ Không đo khối lượng",
         weighCount >= 3 ? 3 : weighCount >= 2 ? 2 : weighCount >= 1 ? 1 : 0
     ));
 
     const notesMoles = notesMatch(notes, /mol|mole|18|water of/i, "h2o", "H₂O");
     criteria.push(crit(
         notesMoles ? "pass" : "warn",
-        notesMoles ? "✅ Moles of water / Mr calculation in answer booklet"
-                   : "⚠️ No water-of-crystallisation calculation in answer booklet",
+        notesMoles ? "✅ Tính toán mol nước / Mr trong sổ trả lời"
+                   : "⚠️ Không có tính toán nước kết tinh trong sổ trả lời",
         notesMoles ? 2 : 0
     ));
 
     const notesMr = notesMatch(notes, /Mr|formula|ratio|mole ratio/i);
     criteria.push(crit(
         notesMr ? "pass" : "warn",
-        notesMr ? "✅ Mr / formula worked out in answer booklet" : "⚠️ Formula/Mr not determined in answer booklet",
+        notesMr ? "✅ Mr / công thức được tính trong sổ trả lời" : "⚠️ Không xác định công thức/Mr trong sổ trả lời",
         notesMr ? 1 : 0
     ));
 
@@ -234,8 +234,8 @@ function scoreCrystallisation(log, notes, q) {
     criteria.push(crit(
         massPrecision ? "pass" : "warn",
         massPrecision
-            ? "✅ Mass readings recorded to 0.01 g (2 d.p.) in answer booklet"
-            : "⚠️ Precision: all balance readings must be to 0.01 g (e.g. 5.23 g, not 5.2 g)",
+            ? "✅ Đọc cân ghi đến 0.01 g (2 chữ số thập phân) trong sổ trả lời"
+            : "⚠️ Độ chính xác: tất cả đọc cân phải đến 0.01 g (vd: 5.23 g, không phải 5.2 g)",
         massPrecision ? 1 : 0
     ));
 
@@ -248,8 +248,8 @@ function scoreGenericQuantitative(log, notes, q) {
     const addCount = log.filter(a => a.action === "add_chemical").length;
     criteria.push(crit(
         addCount >= 2 ? "pass" : addCount === 1 ? "partial" : "fail",
-        addCount >= 2 ? `✅ ${addCount} chemical additions – experiment performed`
-                     : addCount === 1 ? "⚠️ Only one chemical added" : "❌ No chemicals added",
+        addCount >= 2 ? `✅ ${addCount} lần thêm hóa chất – thí nghiệm được thực hiện`
+                     : addCount === 1 ? "⚠️ Chỉ thêm một hóa chất" : "❌ Không thêm hóa chất",
         addCount >= 2 ? 3 : addCount === 1 ? 1 : 0
     ));
 
@@ -259,15 +259,15 @@ function scoreGenericQuantitative(log, notes, q) {
     criteria.push(crit(
         hasWeigh || hasTemp || hasTable ? "pass" : "warn",
         hasWeigh || hasTemp || hasTable
-            ? `✅ Quantitative data recorded (${[hasWeigh && "mass", hasTemp && "temperature", hasTable && "table"].filter(Boolean).join(", ")})`
-            : "⚠️ No quantitative measurements recorded",
+            ? `✅ Dữ liệu định lượng được ghi (${[hasWeigh && "khối lượng", hasTemp && "nhiệt độ", hasTable && "bảng"].filter(Boolean).join(", ")})`
+            : "⚠️ Không ghi phép đo định lượng",
         hasWeigh || hasTemp || hasTable ? 2 : 0
     ));
 
     const notesMath = notesMatch(notes, /\d+\.\d+/, /mol|kj|dm³|cm³/i, "calculation");
     criteria.push(crit(
         notesMath ? "pass" : "warn",
-        notesMath ? "✅ Numerical working shown in answer booklet" : "⚠️ No calculations in answer booklet",
+        notesMath ? "✅ Hiển thị tính toán số trong sổ trả lời" : "⚠️ Không có tính toán trong sổ trả lời",
         notesMath ? 2 : 0
     ));
 
@@ -301,8 +301,8 @@ function scoreQ2(log, notes, q) {
     const weighCount = countAction(log, "weigh");
     criteria.push(crit(
         weighCount >= 1 ? "pass" : "fail",
-        weighCount >= 1 ? `✅ Mass recorded (${weighCount} weighing${weighCount > 1 ? "s" : ""})`
-                        : "❌ Mass not measured – needed to calculate moles",
+        weighCount >= 1 ? `✅ Khối lượng được ghi (${weighCount} lần cân${weighCount > 1 ? "s" : ""})`
+                        : "❌ Không đo khối lượng – cần để tính mol",
         weighCount >= 1 ? 2 : 0
     ));
 
@@ -310,9 +310,9 @@ function scoreQ2(log, notes, q) {
     const tempCount = countAction(log, "measure_temp");
     criteria.push(crit(
         tempCount >= 2 ? "pass" : tempCount === 1 ? "partial" : "fail",
-        tempCount >= 2 ? "✅ Temperature measured before and after reaction"
-                       : tempCount === 1 ? "⚠️ Temperature measured only once (need initial and maximum)"
-                       : "❌ Temperature not measured",
+        tempCount >= 2 ? "✅ Nhiệt độ đo trước và sau phản ứng"
+                       : tempCount === 1 ? "⚠️ Nhiệt độ đo chỉ một lần (cần ban đầu và tối đa)"
+                       : "❌ Không đo nhiệt độ",
         tempCount >= 2 ? 2 : tempCount === 1 ? 1 : 0
     ));
 
@@ -320,7 +320,7 @@ function scoreQ2(log, notes, q) {
     const stirred = countAction(log, "stir") > 0;
     criteria.push(crit(
         stirred ? "pass" : "warn",
-        stirred ? "✅ Mixture stirred" : "⚠️ Mixture not stirred – may give uneven temperature distribution",
+        stirred ? "✅ Hỗn hợp được khuấy" : "⚠️ Hỗn hợp không khuấy – có thể cho phân bố nhiệt độ không đều",
         stirred ? 1 : 0
     ));
 
@@ -328,7 +328,7 @@ function scoreQ2(log, notes, q) {
     const mixed = log.filter(a => a.action === "add_chemical").length >= 2;
     criteria.push(crit(
         mixed ? "pass" : "fail",
-        mixed ? "✅ Reagents combined for enthalpy experiment" : "❌ Insufficient reagents added",
+        mixed ? "✅ Dung môi kết hợp cho thí nghiệm enthalpy" : "❌ Thêm dung môi không đủ",
         mixed ? 1 : 0
     ));
 
@@ -336,8 +336,8 @@ function scoreQ2(log, notes, q) {
     const notesQ = notesMatch(notes, /q\s*=\s*mc|mc.t|4\.18|4\.2|mass.*4/i, "mcΔT", "heat energy", "joule");
     criteria.push(crit(
         notesQ ? "pass" : "warn",
-        notesQ ? "✅ Heat energy (q = mcΔT) calculated in answer booklet"
-               : "⚠️ No q = mcΔT calculation in answer booklet",
+        notesQ ? "✅ Năng lượng nhiệt (q = mcΔT) tính toán trong sổ trả lời"
+               : "⚠️ Không có tính toán q = mcΔT trong sổ trả lời",
         notesQ ? 2 : 0
     ));
 
@@ -345,8 +345,8 @@ function scoreQ2(log, notes, q) {
     const notesDH = notesMatch(notes, /ΔH|delta H|kj.?mol|enthalpy/i, "kJ", "ΔH");
     criteria.push(crit(
         notesDH ? "pass" : "warn",
-        notesDH ? "✅ ΔH / enthalpy value calculated in answer booklet"
-                : "⚠️ No ΔH calculation in answer booklet",
+        notesDH ? "✅ ΔH / giá trị enthalpy tính toán trong sổ trả lời"
+                : "⚠️ Không có tính toán ΔH trong sổ trả lời",
         notesDH ? 2 : 0
     ));
 
@@ -356,12 +356,12 @@ function scoreQ2(log, notes, q) {
     criteria.push(crit(
         tempPrecision && massPrecision ? "pass" : tempPrecision || massPrecision ? "partial" : "warn",
         tempPrecision && massPrecision
-            ? "✅ Temperature to 0.5 °C and mass to 0.01 g in answer booklet"
+            ? "✅ Nhiệt độ đến 0.5 °C và khối lượng đến 0.01 g trong sổ trả lời"
             : !tempPrecision && !massPrecision
-            ? "⚠️ Precision: record temperature to 0.5 °C (e.g. 23.5 °C) and mass to 0.01 g (e.g. 1.23 g)"
+            ? "⚠️ Độ chính xác: ghi nhiệt độ đến 0.5 °C (vd: 23.5 °C) và khối lượng đến 0.01 g (vd: 1.23 g)"
             : tempPrecision
-            ? "⚠️ Temperature precision good — also record mass to 0.01 g"
-            : "⚠️ Mass precision good — also record temperature to 0.5 °C",
+            ? "⚠️ Độ chính xác nhiệt độ tốt — cũng ghi khối lượng đến 0.01 g"
+            : "⚠️ Độ chính xác khối lượng tốt — cũng ghi nhiệt độ đến 0.5 °C",
         tempPrecision && massPrecision ? 2 : tempPrecision || massPrecision ? 1 : 0
     ));
 
@@ -377,8 +377,8 @@ function scoreQ3(log, notes, q) {
     const usedNaOH = hasChemical(log, "NaOH");
     criteria.push(crit(
         usedNaOH ? "pass" : "warn",
-        usedNaOH ? "✅ NaOH test performed (identifies cations via precipitate colour)"
-                 : "⚠️ NaOH not used – key reagent for cation identification",
+        usedNaOH ? "✅ Test NaOH được thực hiện (xác định cation qua màu kết tủa)"
+                 : "⚠️ Không sử dụng NaOH – dung môi chính để xác định cation",
         usedNaOH ? 1 : 0
     ));
 
@@ -386,8 +386,8 @@ function scoreQ3(log, notes, q) {
     const usedBaCl2 = hasChemical(log, "BaCl2");
     criteria.push(crit(
         usedBaCl2 ? "pass" : "warn",
-        usedBaCl2 ? "✅ BaCl₂ test performed (identifies SO₄²⁻ / SO₃²⁻)"
-                  : "⚠️ BaCl₂ not used – needed to identify sulfate/sulfite",
+        usedBaCl2 ? "✅ Test BaCl₂ được thực hiện (xác định SO₄²⁻ / SO₃²⁻)"
+                  : "⚠️ Không sử dụng BaCl₂ – cần để xác định sulfat/sulfit",
         usedBaCl2 ? 1 : 0
     ));
 
@@ -395,8 +395,8 @@ function scoreQ3(log, notes, q) {
     const usedAgNO3 = hasChemical(log, "AgNO3");
     criteria.push(crit(
         usedAgNO3 ? "pass" : "warn",
-        usedAgNO3 ? "✅ AgNO₃ test performed (identifies halide ions)"
-                  : "⚠️ AgNO₃ not used – needed to identify halides",
+        usedAgNO3 ? "✅ Test AgNO₃ được thực hiện (xác định ion halide)"
+                  : "⚠️ Không sử dụng AgNO₃ – cần để xác định halide",
         usedAgNO3 ? 1 : 0
     ));
 
@@ -404,8 +404,8 @@ function scoreQ3(log, notes, q) {
     const usedKMnO4 = hasChemical(log, "KMnO4_acid");
     criteria.push(crit(
         usedKMnO4 ? "pass" : "warn",
-        usedKMnO4 ? "✅ Acidified KMnO₄ used (identifies reducing agents)"
-                  : "⚠️ Acidified KMnO₄ not used – identifies reducing anions",
+        usedKMnO4 ? "✅ Sử dụng KMnO₄ axit hóa (xác định chất khử)"
+                  : "⚠️ Không sử dụng KMnO₄ axit hóa – xác định anion khử",
         usedKMnO4 ? 1 : 0
     ));
 
@@ -415,9 +415,9 @@ function scoreQ3(log, notes, q) {
     ).size;
     criteria.push(crit(
         reagentsUsed >= 4 ? "pass" : reagentsUsed >= 2 ? "partial" : "fail",
-        reagentsUsed >= 4 ? `✅ ${reagentsUsed} different reagents used – thorough systematic testing`
-                          : reagentsUsed >= 2 ? `⚠️ Only ${reagentsUsed} reagents used – more tests needed`
-                          : "❌ Very few tests performed",
+        reagentsUsed >= 4 ? `✅ ${reagentsUsed} dung môi khác nhau được sử dụng – kiểm tra hệ thống toàn diện`
+                          : reagentsUsed >= 2 ? `⚠️ Chỉ ${reagentsUsed} dung môi được sử dụng – cần thêm test`
+                          : "❌ Thực hiện rất ít test",
         reagentsUsed >= 4 ? 3 : reagentsUsed >= 2 ? 2 : reagentsUsed >= 1 ? 1 : 0
     ));
 
@@ -427,17 +427,17 @@ function scoreQ3(log, notes, q) {
     );
     criteria.push(crit(
         gasTest ? "pass" : "warn",
-        gasTest ? "✅ Gas test performed (splint / litmus)"
-                : "⚠️ No gas test performed – useful for identifying H₂ / O₂ / NH₃",
+        gasTest ? "✅ Test khí được thực hiện (que gỗ / litmus)"
+                : "⚠️ Không thực hiện test khí – hữu ích để xác định H₂ / O₂ / NH₃",
         gasTest ? 1 : 0
     ));
 
-    // Observations recorded in log
+    // Quan sát được ghi trong log
     const hasObs = log.some(a => a.observation && a.observation.length > 10);
     criteria.push(crit(
         hasObs ? "pass" : "fail",
-        hasObs ? "✅ Observations recorded for tests"
-               : "❌ No test observations recorded",
+        hasObs ? "✅ Quan sát được ghi cho các test"
+               : "❌ Không ghi quan sát test",
         hasObs ? 2 : 0
     ));
 
@@ -448,8 +448,8 @@ function scoreQ3(log, notes, q) {
     );
     criteria.push(crit(
         notesIons ? "pass" : "warn",
-        notesIons ? "✅ Ion identifications written in answer booklet"
-                  : "⚠️ No ion identifications in answer booklet",
+        notesIons ? "✅ Ion được xác định trong sổ trả lời"
+                  : "⚠️ Không xác định ion trong sổ trả lời",
         notesIons ? 2 : 0
     ));
 
@@ -457,8 +457,8 @@ function scoreQ3(log, notes, q) {
     const notesEqn = notesMatch(notes, /→|->|\(aq\)|\(s\)|\(g\)/, "ionic equation", "equation");
     criteria.push(crit(
         notesEqn ? "pass" : "warn",
-        notesEqn ? "✅ Ionic equation(s) written in answer booklet"
-                 : "⚠️ No ionic equations in answer booklet",
+        notesEqn ? "✅ Phương trình ion được viết trong sổ trả lời"
+                 : "⚠️ Không có phương trình ion trong sổ trả lời",
         notesEqn ? 1 : 0
     ));
 

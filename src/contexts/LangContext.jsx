@@ -7,7 +7,7 @@ const LangContext = createContext(null);
 
 export function LangProvider({ children }) {
     const [lang, setLangState] = useState(
-        () => localStorage.getItem(LANG_KEY) || 'en'
+        () => localStorage.getItem(LANG_KEY) || 'vi'
     );
 
     function setLang(l) {

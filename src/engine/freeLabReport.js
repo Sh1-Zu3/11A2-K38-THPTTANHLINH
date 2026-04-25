@@ -1,6 +1,6 @@
 /**
- * Free Lab Guidance Report Engine
- * Generates narrative, improvement-focused guidance — no marks, no grades.
+ * Động cơ báo cáo hướng dẫn phòng thí nghiệm tự do
+ * Tạo hướng dẫn tường thuật, tập trung vào cải thiện — không điểm, không xếp hạng.
  *
  * generateGuidanceReport(experiment, actionLog) → report object
  */
@@ -47,41 +47,41 @@ function titrationReport(log) {
     const strengths = [];
     const improvements = [];
 
-    if (usedBurette) strengths.push(strength('You used a burette — the correct instrument for dispensing the titrant precisely (readings to ±0.05 cm³).'));
-    if (usedPipette || transferCount >= 1) strengths.push(strength('You transferred solution between vessels — for titrations a 25.00 cm³ pipette delivers an accurate fixed volume of analyte.'));
-    if (usedConical) strengths.push(strength('You used a conical flask for the titration — its tapered neck reduces splashing and makes continuous swirling easy.'));
-    if (hasIndicator) strengths.push(strength('Indicator was added — this is essential for detecting the endpoint when the colour change occurs permanently.'));
-    if (addCount >= 6) strengths.push(strength(`You made approximately ${Math.floor(addCount / 2)} titration cycles — repeating is essential for concordant results.`));
-    if (chemicals.length >= 3) strengths.push(strength(`You worked with ${chemicals.length} different chemicals, showing a thorough approach.`));
+    if (usedBurette) strengths.push(strength('Bạn đã sử dụng burette — dụng cụ đúng để phân phối titrant chính xác (đọc đến ±0.05 cm³).'));
+    if (usedPipette || transferCount >= 1) strengths.push(strength('Bạn đã chuyển dung dịch giữa các bình — đối với chuẩn độ, pipette 25.00 cm³ phân phối thể tích cố định chính xác của analyte.'));
+    if (usedConical) strengths.push(strength('Bạn đã sử dụng bình nón cho chuẩn độ — cổ hẹp giảm bắn và làm cho việc khuấy liên tục dễ dàng.'));
+    if (hasIndicator) strengths.push(strength('Chỉ thị đã được thêm — điều này thiết yếu để phát hiện điểm cuối khi thay đổi màu xảy ra vĩnh viễn.'));
+    if (addCount >= 6) strengths.push(strength(`Bạn đã thực hiện khoảng ${Math.floor(addCount / 2)} chu kỳ chuẩn độ — lặp lại là thiết yếu cho kết quả đồng thuận.`));
+    if (chemicals.length >= 3) strengths.push(strength(`Bạn đã làm việc với ${chemicals.length} hóa chất khác nhau, cho thấy cách tiếp cận toàn diện.`));
 
-    if (!usedBurette) improvements.push(imp('Use a burette (not a measuring cylinder) for the titrant. A burette delivers to ±0.05 cm³ and is essential for accurate titrations.', 'essential'));
-    if (!usedPipette && transferCount === 0) improvements.push(imp('Use a 25.00 cm³ pipette to deliver the analyte into the conical flask — a measuring cylinder is not sufficiently accurate for quantitative titrations.', 'essential'));
-    if (!hasIndicator) improvements.push(imp('Always add an indicator before titrating: methyl orange for strong acid/weak base; phenolphthalein for weak acid/strong base; starch for iodometric titrations.', 'essential'));
-    if (addCount < 3) improvements.push(imp('Aim for at least three titrations — one rough (to find the approximate endpoint), then two accurate (concordant) results within ±0.10 cm³ of each other.', 'essential'));
-    if (!usedConical) improvements.push(imp('Use a conical flask for the analyte — it is easier to swirl without splashing, which is important near the endpoint.', 'suggested'));
-    improvements.push(imp('Record all burette readings to 2 decimal places ending in 0 or 5 (e.g. 23.45 or 23.50 cm³). This reflects the ±0.05 cm³ precision of the burette.', 'recommended'));
-    improvements.push(imp('Rinse the burette with the titrant (not just distilled water) before filling — residual water dilutes the titrant and reduces accuracy.', 'recommended'));
-    improvements.push(imp('Consider placing a white tile under the conical flask to make the endpoint colour change easier to see clearly.', 'suggested'));
+    if (!usedBurette) improvements.push(imp('Sử dụng burette (không phải xi lanh đo) cho titrant. Burette phân phối đến ±0.05 cm³ và là thiết yếu cho chuẩn độ chính xác.', 'essential'));
+    if (!usedPipette && transferCount === 0) improvements.push(imp('Sử dụng pipette 25.00 cm³ để phân phối analyte vào bình nón — xi lanh đo không đủ chính xác cho chuẩn độ định lượng.', 'essential'));
+    if (!hasIndicator) improvements.push(imp('Luôn thêm chỉ thị trước khi chuẩn độ: methyl orange cho axit mạnh/bazơ yếu; phenolphthalein cho axit yếu/bazơ mạnh; tinh bột cho chuẩn độ iodometric.', 'essential'));
+    if (addCount < 3) improvements.push(imp('Nhắm đến ít nhất ba chuẩn độ — một thô (để tìm điểm cuối gần đúng), sau đó hai chính xác (đồng thuận) trong ±0.10 cm³ với nhau.', 'essential'));
+    if (!usedConical) improvements.push(imp('Sử dụng bình nón cho analyte — nó dễ khuấy hơn mà không bắn, điều này quan trọng gần điểm cuối.', 'suggested'));
+    improvements.push(imp('Ghi tất cả đọc burette đến 2 chữ số thập phân kết thúc bằng 0 hoặc 5 (vd: 23.45 hoặc 23.50 cm³). Điều này phản ánh độ chính xác ±0.05 cm³ của burette.', 'recommended'));
+    improvements.push(imp('Rửa burette với titrant (không chỉ nước cất) trước khi đổ đầy — nước dư loãng titrant và giảm độ chính xác.', 'recommended'));
+    improvements.push(imp('Cân nhắc đặt gạch trắng dưới bình nón để làm cho thay đổi màu điểm cuối dễ thấy rõ hơn.', 'suggested'));
 
-    const summary = `You performed ${addCount} chemical addition${addCount !== 1 ? 's' : ''}${chemicals.length > 0 ? ` using ${chemicals.join(', ')}` : ''}. ${usedBurette ? 'A burette was used for the titrant.' : 'No burette was recorded — this is the most important piece of apparatus for a titration.'} ${hasIndicator ? 'An indicator was added to detect the endpoint.' : 'No indicator was added — without one, the endpoint cannot be detected.'} ${addCount >= 4 ? 'Multiple addition cycles suggest you were working towards concordant results.' : 'More repetitions would improve reliability.'}`;
+    const summary = `Bạn đã thực hiện ${addCount} lần thêm hóa chất${addCount !== 1 ? 's' : ''}${chemicals.length > 0 ? ` sử dụng ${chemicals.join(', ')}` : ''}. ${usedBurette ? 'Burette đã được sử dụng cho titrant.' : 'Không ghi burette — đây là dụng cụ quan trọng nhất cho chuẩn độ.'} ${hasIndicator ? 'Chỉ thị đã được thêm để phát hiện điểm cuối.' : 'Không thêm chỉ thị — không có nó, điểm cuối không thể phát hiện.'} ${addCount >= 4 ? 'Nhiều chu kỳ thêm cho thấy bạn đang hướng tới kết quả đồng thuận.' : 'Nhiều lần lặp lại hơn sẽ cải thiện độ tin cậy.'}`;
 
     const protocol = [
-        'Rinse the burette with the titrant solution, fill to just above 0.00 cm³, then run down to exactly 0.00 cm³. Record the initial reading.',
-        'Rinse the pipette with the analyte. Use it to transfer exactly 25.00 cm³ of analyte into a clean conical flask.',
-        'Add 2–3 drops of indicator (e.g. methyl orange turns red at endpoint; phenolphthalein turns colourless).',
-        'Perform a rough titration: run in the titrant quickly until the endpoint colour change. Record the rough titre.',
-        'Refill the burette to 0.00 cm³. Repeat carefully, adding the last 2 cm³ drop by drop.',
-        'Record the titre (final − initial burette reading) to 2 d.p., ending in 0 or 5.',
-        'Repeat until two concordant titres (within ±0.10 cm³) are obtained. Calculate the mean concordant titre.',
-        'Calculate n = c × V/1000 for the titrant. Apply the stoichiometric mole ratio to find the unknown concentration.',
+        'Rửa burette với dung dịch titrant, đổ đầy đến vừa trên 0.00 cm³, sau đó chạy xuống chính xác 0.00 cm³. Ghi đọc ban đầu.',
+        'Rửa pipette với analyte. Sử dụng nó để chuyển chính xác 25.00 cm³ analyte vào bình nón sạch.',
+        'Thêm 2–3 giọt chỉ thị (vd: methyl orange chuyển đỏ tại điểm cuối; phenolphthalein chuyển không màu).',
+        'Thực hiện chuẩn độ thô: chạy titrant nhanh cho đến thay đổi màu điểm cuối. Ghi titre thô.',
+        'Đổ đầy lại burette đến 0.00 cm³. Lặp lại cẩn thận, thêm 2 cm³ cuối giọt một giọt.',
+        'Ghi titre (đọc burette cuối − ban đầu) đến 2 chữ số thập phân, kết thúc bằng 0 hoặc 5.',
+        'Lặp lại cho đến khi hai titre đồng thuận (trong ±0.10 cm³) được thu được. Tính titre đồng thuận trung bình.',
+        'Tính n = c × V/1000 cho titrant. Áp dụng tỷ lệ mol stoichiometric để tìm nồng độ chưa biết.',
     ];
 
     const tips = [
-        'The "half-drop" technique: near the endpoint, open the tap just enough to form half a drop, then wash it into the flask with a wash bottle.',
-        'Swirling the flask continuously prevents localised excess of titrant, which can cause you to miss or overshoot the endpoint.',
-        'Distilled water added to rinse the sides of the flask does not affect accuracy — the number of moles of analyte stays the same.',
-        'If you overshoot, the run is not wasted — use it as the rough titration to set up the accurate ones.',
-        'Concordant results within ±0.10 cm³ are the standard. If you cannot achieve concordance, investigate contamination or a technique issue.',
+        'Kỹ thuật "nửa giọt": gần điểm cuối, mở vòi vừa đủ để hình thành nửa giọt, sau đó rửa nó vào bình với bình rửa.',
+        'Khuấy bình liên tục ngăn ngừa dư titrant cục bộ, có thể gây bỏ lỡ hoặc vượt quá điểm cuối.',
+        'Nước cất thêm để rửa bên bình không ảnh hưởng độ chính xác — số mol analyte vẫn giữ nguyên.',
+        'Nếu bạn vượt quá, lần chạy không bị lãng phí — sử dụng nó làm chuẩn độ thô để thiết lập các lần chính xác.',
+        'Kết quả đồng thuận trong ±0.10 cm³ là tiêu chuẩn. Nếu bạn không thể đạt đồng thuận, điều tra nhiễm bẩn hoặc vấn đề kỹ thuật.',
     ];
 
     return { summary, strengths, improvements, protocol, tips };
@@ -106,9 +106,9 @@ function qualitativeReport(log) {
     const strengths = [];
     const improvements = [];
 
-    if (hasNaOH)   strengths.push(strength('You used NaOH — the primary cation test. Each transition metal and Group II cation gives a characteristic precipitate colour.'));
-    if (hasAgNO3)  strengths.push(strength('AgNO₃ was used — the standard halide test. Precipitate colour and solubility in NH₃(aq) identifies Cl⁻, Br⁻, or I⁻.'));
-    if (hasBaCl2)  strengths.push(strength('BaCl₂ was used — the sulfate/sulfite test. White precipitate insoluble in dilute HCl confirms SO₄²⁻.'));
+    if (hasNaOH)   strengths.push(strength('Bạn đã sử dụng NaOH — test cation chính. Mỗi kim loại chuyển tiếp và cation nhóm II cho màu kết tủa đặc trưng.'));
+    if (hasAgNO3)  strengths.push(strength('AgNO₃ đã được sử dụng — test halide tiêu chuẩn. Màu kết tủa và độ tan trong NH₃(aq) xác định Cl⁻, Br⁻, hoặc I⁻.'));
+    if (hasBaCl2)  strengths.push(strength('BaCl₂ đã được sử dụng — test sulfat/sulfit. Kết tủa trắng không tan trong HCl loãng xác nhận SO₄²⁻.'));
     if (hasNH3)    strengths.push(strength('NH₃(aq) was used alongside NaOH — comparing the two is key (Cu²⁺ dissolves to deep blue complex in excess NH₃ but not in excess NaOH).'));
     if (hasKMnO4)  strengths.push(strength('Acidified KMnO₄ was tested — decolourisation identifies reducing species (Fe²⁺, SO₃²⁻, S₂O₃²⁻, I⁻, Br⁻).'));
     if (gasTest)   strengths.push(strength('A gas test was performed — an important step when a reaction produces a gas (H₂ pops a lighted splint; NH₃ turns damp red litmus blue; O₂ relights a glowing splint).'));

@@ -1,19 +1,19 @@
-// Declarative reaction rule registry.
-// Rules are evaluated in order — first match wins.
-// To add a reaction: append one entry to this array. Do not touch reactions.js.
+// Đăng ký quy tắc phản ứng khai báo.
+// Quy tắc được đánh giá theo thứ tự — trận đấu đầu tiên thắng.
+// Để thêm phản ứng: thêm một mục vào mảng này. Không chạm vào reactions.js.
 //
-// Rule schema:
-//   id           string   — unique label, used for debugging
-//   requires     string[] — AND match: all chemical IDs must be present (simple path)
+// Schema quy tắc:
+//   id           string   — nhãn duy nhất, được sử dụng để gỡ lỗi
+//   requires     string[] — khớp AND: tất cả ID hóa chất phải có mặt (đường dẫn đơn giản)
 //   matches      fn       — (chemicals, vessel, action) => bool
-//                           overrides requires when present; use for OR logic
-//   actionFilter string   — optional: rule only fires on this action type
+//                           ghi đè requires khi có mặt; sử dụng cho logic OR
+//   actionFilter string   — tùy chọn: quy tắc chỉ kích hoạt trên loại hành động này
 //   produce      fn       — (vessel, action, params) => partial ReactionResult
 
-// ─── Titration endpoint helper ────────────────────────────────────────────────
-// Calculates acid and base equivalents (in mmol) present in a vessel so that
-// indicator rules can determine the colour at each 1 cm³ addition step.
-// Note: mmol = C(mol/dm³) × V(cm³)  because 1 dm³ = 1000 cm³.
+// ─── Trợ giúp điểm cuối chuẩn độ ────────────────────────────────────────────────
+// Tính toán đương lượng axit và base (tính bằng mmol) có mặt trong bình chứa để
+// quy tắc chỉ thị có thể xác định màu tại mỗi bước thêm 1 cm³.
+// Lưu ý: mmol = C(mol/dm³) × V(cm³)  vì 1 dm³ = 1000 cm³.
 const _ACID_CONC  = { HCl: 2.00, H2SO4: 1.00, oxalic_acid: 0.05 };
 const _BASE_CONC  = { NaOH: 1.00, Na2CO3: 1.00, NH3_aq: 1.00, NaHCO3: 0.20, NaHCO3_aq: 0.20 };
 const _ACID_EQUIV = { H2SO4: 2 };   // diprotic: 2 H⁺ per molecule
@@ -32,9 +32,9 @@ function _titrationBalance(vessel) {
     return { acidMmol, baseMmol, excess: baseMmol - acidMmol };
 }
 
-// ─── Iodometric titration helper ─────────────────────────────────────────────
-// Tracks how much I₂ the oxidant generates (via KI) and how much Na₂S₂O₃ has
-// consumed it so far. Used by titration/iodometric for progressive colour changes.
+// ─── Trợ giúp chuẩn độ iodometric ─────────────────────────────────────────────
+// Theo dõi lượng I₂ mà oxy hóa tạo ra (qua KI) và lượng Na₂S₂O₃ đã
+// tiêu thụ nó cho đến nay. Được sử dụng bởi titration/iodometric cho thay đổi màu tiến triển.
 // mmol = C(mol/dm³) × V(cm³)
 const _IODO_OXID = {
     KMnO4_acid:   { conc: 0.0175, i2PerMol: 2.5 },  // 2MnO₄⁻ + 10I⁻ → 5I₂
@@ -76,13 +76,13 @@ export const REACTION_RULES = [
             const concentration = (thio.volume / (thio.volume + acid.volume)) * 0.10;
             const time = Math.round(200 / concentration + Math.random() * 20 - 10);
             return {
-                observation: `Solution turns cloudy/opaque after ~${time}s. Pale yellow sulfur precipitate forms. Faint smell of SO₂.`,
+                observation: `Dung dịch chuyển đục/đục sau ~${time}s. Kết tủa lưu huỳnh vàng nhạt hình thành. Mùi nhẹ của SO₂.`,
                 reactionTime: time,
                 newColor: "#f5f0dc",
-                precipitate: "S(s) – pale yellow solid",
+                precipitate: "S(s) – chất rắn vàng nhạt",
                 hasPrecipitate: true,
-                gas: "SO₂ (faint)",
-                colorChange: "clear → cloudy/opaque yellow-white",
+                gas: "SO₂ (nhẹ)",
+                colorChange: "trong suốt → đục vàng trắng",
             };
         },
         blind(vessel) {
@@ -92,18 +92,18 @@ export const REACTION_RULES = [
             const concentration = (thio.volume / (thio.volume + acid.volume)) * 0.10;
             const time = Math.round(200 / concentration + Math.random() * 20 - 10);
             return {
-                observation: `Solution turns cloudy/opaque after ~${time}s. Pale yellow solid precipitate forms. Faint pungent smell.`,
+                observation: `Dung dịch chuyển đục/đục sau ~${time}s. Kết tủa chất rắn vàng nhạt hình thành. Mùi cay nhẹ.`,
                 reactionTime: time,
-                precipitate: "Pale yellow solid precipitate",
-                gas: "Pungent gas (faint)",
+                precipitate: "Kết tủa chất rắn vàng nhạt",
+                gas: "Khí cay (nhẹ)",
             };
         },
     },
 
-    // ── Energetics / displacement ──────────────────────────────────────────────
+    // ── Năng lượng / chuyển vị ──────────────────────────────────────────────
     {
         id: "energetics/cuso4-mg",
-        // Mg_powder OR Mg_ribbon — same displacement chemistry
+        // Mg_powder HOẶC Mg_ribbon — cùng hóa học chuyển vị
         matches: (chemicals) =>
             chemicals.includes("CuSO4") &&
             (chemicals.includes("Mg_powder") || chemicals.includes("Mg_ribbon")),
@@ -118,12 +118,12 @@ export const REACTION_RULES = [
             const deltaT = Math.round((limitingMoles * 350000) / (50 * 4.18));
             const maxTemp = 22 + deltaT;
             return {
-                observation: `Vigorous reaction. Solution turns from blue to colourless/pale. Red-brown copper metal deposits. Temperature rises to ~${maxTemp}°C (ΔT ≈ ${deltaT}°C).`,
+                observation: `Phản ứng mạnh. Dung dịch chuyển từ xanh sang không màu/nhạt. Kim loại đồng đỏ nâu lắng đọng. Nhiệt độ tăng lên ~${maxTemp}°C (ΔT ≈ ${deltaT}°C).`,
                 newColor: "#c8a882",
-                precipitate: "Cu(s) – red-brown solid",
+                precipitate: "Cu(s) – chất rắn đỏ nâu",
                 hasPrecipitate: true,
                 tempChange: deltaT,
-                colorChange: "blue → colourless + red-brown solid",
+                colorChange: "xanh → không màu + chất rắn đỏ nâu",
             };
         },
         blind(vessel) {
@@ -137,41 +137,41 @@ export const REACTION_RULES = [
             const deltaT = Math.round((limitingMoles * 350000) / (50 * 4.18));
             const maxTemp = 22 + deltaT;
             return {
-                observation: `Vigorous reaction. Coloured solution becomes pale/colourless. Red-brown solid deposits. Temperature rises to ~${maxTemp}°C (ΔT ≈ ${deltaT}°C).`,
-                precipitate: "Red-brown solid",
-                colorChange: "coloured solution → pale + red-brown solid",
+                observation: `Phản ứng mạnh. Dung dịch màu trở nên nhạt/không màu. Chất rắn đỏ nâu lắng đọng. Nhiệt độ tăng lên ~${maxTemp}°C (ΔT ≈ ${deltaT}°C).`,
+                precipitate: "Chất rắn đỏ nâu",
+                colorChange: "dung dịch màu → nhạt + chất rắn đỏ nâu",
             };
         },
     },
     {
         id: "energetics/zn-cuso4",
-        // Zn (pieces) OR Zn_powder — both displace Cu from CuSO4
+        // Zn (pieces) HOẶC Zn_powder — cả hai chuyển vị Cu từ CuSO4
         matches: (chemicals) =>
             (chemicals.includes("Zn") || chemicals.includes("Zn_powder")) &&
             chemicals.includes("CuSO4"),
         produce() {
             return {
-                observation: "Blue CuSO₄ solution slowly decolourises. Pink/red copper metal deposits on zinc. Less vigorous than Mg displacement. Slight temperature rise.",
+                observation: "Dung dịch CuSO₄ xanh chậm mất màu. Kim loại đồng hồng/đỏ lắng đọng trên kẽm. Ít mạnh hơn chuyển vị Mg. Tăng nhiệt độ nhẹ.",
                 newColor: "#d4b896",
-                precipitate: "Cu(s) – pink/red-brown solid",
+                precipitate: "Cu(s) – chất rắn hồng/đỏ nâu",
                 hasPrecipitate: true,
-                colorChange: "blue → colourless + red-brown Cu deposits",
+                colorChange: "xanh → không màu + lắng đọng Cu đỏ nâu",
             };
         },
         blind() {
             return {
-                observation: "Coloured solution slowly fades. Pink/red-brown solid deposits on the metal. Slight temperature rise.",
-                precipitate: "Pink/red-brown solid",
-                colorChange: "coloured solution → pale + pink/red-brown solid deposits",
+                observation: "Dung dịch màu chậm nhạt. Chất rắn hồng/đỏ nâu lắng đọng trên kim loại. Tăng nhiệt độ nhẹ.",
+                precipitate: "Chất rắn hồng/đỏ nâu",
+                colorChange: "dung dịch màu → nhạt + lắng đọng chất rắn hồng/đỏ nâu",
             };
         },
     },
 
-    // ── Iodometric titration ───────────────────────────────────────────────────
-    // MUST precede redox/kmno4-ki and redox/ki-* rules — the volume-aware rule
-    // fires first whenever Na₂S₂O₃ titrant is present alongside an oxidant + KI.
-    // Colour stages: deep brown → yellow-brown → pale yellow (add starch) →
-    //                blue-black (with starch) → colourless ✓ ENDPOINT.
+    // ── Chuẩn độ iodometric ───────────────────────────────────────────────────
+    // PHẢI đứng trước redox/kmno4-ki và redox/ki-* rules — quy tắc nhận biết thể tích
+    // kích hoạt đầu tiên bất cứ khi nào Na₂S₂O₃ titrant có mặt cùng oxy hóa + KI.
+    // Giai đoạn màu: nâu sâu → vàng nâu → vàng nhạt (thêm tinh bột) →
+    //                xanh đen (với tinh bột) → không màu ✓ ĐIỂM CUỐI.
     {
         id: "titration/iodometric",
         matches: (chemicals) =>
@@ -192,44 +192,44 @@ export const REACTION_RULES = [
 
             if (i2Fraction > 0.4) {
                 return {
-                    observation: `Deep brown solution — I₂ present (${i2Remaining.toFixed(3)} mmol remaining, ${(i2Fraction*100).toFixed(0)}% of I₂ unconsumed). Continue adding Na₂S₂O₃ from burette.`,
+                    observation: `Dung dịch nâu sâu — I₂ có mặt (${i2Remaining.toFixed(3)} mmol còn lại, ${(i2Fraction*100).toFixed(0)}% I₂ chưa tiêu thụ). Tiếp tục thêm Na₂S₂O₃ từ burette.`,
                     newColor: "#6a3a08",
-                    colorChange: "deep brown (I₂ in large excess)",
+                    colorChange: "nâu sâu (I₂ dư lớn)",
                 };
             }
             if (i2Fraction > 0.1) {
                 return {
-                    observation: `Yellow-brown, fading — I₂ being consumed (${i2Remaining.toFixed(3)} mmol remaining, ${(100*(1-i2Fraction)).toFixed(0)}% consumed). Continue titrating steadily.`,
+                    observation: `Vàng nâu, nhạt dần — I₂ đang được tiêu thụ (${i2Remaining.toFixed(3)} mmol còn lại, ${(100*(1-i2Fraction)).toFixed(0)}% tiêu thụ). Tiếp tục chuẩn độ đều.`,
                     newColor: "#b89020",
-                    colorChange: "deep brown → yellow-brown (I₂ fading)",
+                    colorChange: "nâu sâu → vàng nâu (I₂ nhạt)",
                 };
             }
             if (i2Fraction > 0.01) {
                 if (hasStarch) {
                     return {
-                        observation: `⚠️ NEAR ENDPOINT — blue-black (starch-iodine complex; ${i2Remaining.toFixed(3)} mmol I₂ remaining). Add Na₂S₂O₃ DROPWISE — one drop at a time — until blue-black just disappears permanently.`,
+                        observation: `⚠️ GẦN ĐIỂM CUỐI — xanh đen (phức tinh bột-iodine; ${i2Remaining.toFixed(3)} mmol I₂ còn lại). Thêm Na₂S₂O₃ GIỌT GIỌT — một giọt một lần — cho đến xanh đen vừa biến mất vĩnh viễn.`,
                         newColor: "#12122a",
-                        colorChange: "yellow-brown → blue-black with starch (add dropwise!)",
+                        colorChange: "vàng nâu → xanh đen với tinh bột (thêm giọt giọt!)",
                     };
                 }
                 return {
-                    observation: `⚠️ NEAR ENDPOINT — pale YELLOW (${i2Remaining.toFixed(3)} mmol I₂ remaining). Add ~10 drops starch indicator NOW for a sharp endpoint, then continue titrating dropwise.`,
+                    observation: `⚠️ GẦN ĐIỂM CUỐI — vàng NHẠT (${i2Remaining.toFixed(3)} mmol I₂ còn lại). Thêm ~10 giọt chỉ thị tinh bột NGAY BÂY GIỜ cho điểm cuối sắc nét, sau đó tiếp tục chuẩn độ giọt giọt.`,
                     newColor: "#d8c830",
-                    colorChange: "brown → pale yellow (near endpoint — add starch now!)",
+                    colorChange: "nâu → vàng nhạt (gần điểm cuối — thêm tinh bột ngay!)",
                 };
             }
-            // At/past endpoint
+            // Tại/quá điểm cuối
             if (hasStarch) {
                 return {
-                    observation: `✓ ENDPOINT — blue-black DISAPPEARS → COLOURLESS. All I₂ consumed by Na₂S₂O₃ (I₂ + 2Na₂S₂O₃ → 2NaI + Na₂S₄O₆). Record burette reading.`,
+                    observation: `✓ ĐIỂM CUỐI — xanh đen BIẾN MẤT → KHÔNG MÀU. Tất cả I₂ tiêu thụ bởi Na₂S₂O₃ (I₂ + 2Na₂S₂O₃ → 2NaI + Na₂S₄O₆). Ghi lần đọc burette.`,
                     newColor: "#f5f5f5",
-                    colorChange: "blue-black → colourless ✓ ENDPOINT",
+                    colorChange: "xanh đen → không màu ✓ ĐIỂM CUỐI",
                 };
             }
             return {
-                observation: `✓ ENDPOINT — solution is pale straw/YELLOW → nearly colourless. All I₂ consumed. Record burette reading. (Tip: for a sharper endpoint add starch when near pale yellow.)`,
+                observation: `✓ ĐIỂM CUỐI — dung dịch vàng nhạt/rơm → gần không màu. Tất cả I₂ tiêu thụ. Ghi lần đọc burette. (Mẹo: cho điểm cuối sắc nét thêm tinh bột khi gần vàng nhạt.)`,
                 newColor: "#fafae8",
-                colorChange: "pale yellow → colourless/straw ✓ ENDPOINT",
+                colorChange: "vàng nhạt → không màu/rơm ✓ ĐIỂM CUỐI",
             };
         },
         blind(vessel) {
@@ -237,34 +237,34 @@ export const REACTION_RULES = [
             const chems = (vessel.contents || []).map(c => c.chemical);
             const hasStarch = chems.includes("starch");
             if (i2Fraction > 0.4)
-                return { observation: "Deep brown. Continue adding titrant from burette." };
+                return { observation: "Nâu sâu. Tiếp tục thêm titrant từ burette." };
             if (i2Fraction > 0.1)
-                return { observation: "Yellow-brown (fading). Continue titrating." };
+                return { observation: "Vàng nâu (nhạt). Tiếp tục chuẩn độ." };
             if (i2Fraction > 0.01 && !hasStarch)
-                return { observation: "⚠️ Pale yellow. Near endpoint — add starch now, then add dropwise." };
+                return { observation: "⚠️ Vàng nhạt. Gần điểm cuối — thêm tinh bột ngay, sau đó thêm giọt giọt." };
             if (i2Fraction > 0.01 && hasStarch)
-                return { observation: "⚠️ Blue-black (starch). Near endpoint — add titrant dropwise." };
+                return { observation: "⚠️ Xanh đen (tinh bột). Gần điểm cuối — thêm titrant giọt giọt." };
             return hasStarch
-                ? { observation: "✓ Blue-black → colourless. ENDPOINT. Record burette reading." }
-                : { observation: "✓ Pale straw/colourless. ENDPOINT. Record burette reading." };
+                ? { observation: "✓ Xanh đen → không màu. ĐIỂM CUỐI. Ghi lần đọc burette." }
+                : { observation: "✓ Rơm nhạt/không màu. ĐIỂM CUỐI. Ghi lần đọc burette." };
         },
     },
 
-    // ── Redox (KMnO4 — extended) ───────────────────────────────────────────────
+    // ── Oxy hóa khử (KMnO4 — mở rộng) ───────────────────────────────────────────────
     {
         id: "redox/kmno4-thiosulfate",
         requires: ["KMnO4_acid", "Na2S2O3"],
         produce() {
             return {
-                observation: "Purple KMnO₄ decolourised immediately to colourless. S₂O₃²⁻ reduces MnO₄⁻.",
+                observation: "KMnO₄ tím mất màu ngay lập tức thành không màu. S₂O₃²⁻ khử MnO₄⁻.",
                 newColor: "#f5f5f5",
-                colorChange: "purple → colourless",
+                colorChange: "tím → không màu",
             };
         },
         blind() {
             return {
-                observation: "Purple solution decolourised immediately to colourless.",
-                colorChange: "purple → colourless",
+                observation: "Dung dịch tím mất màu ngay lập tức thành không màu.",
+                colorChange: "tím → không màu",
             };
         },
     },
@@ -273,15 +273,15 @@ export const REACTION_RULES = [
         requires: ["KMnO4_acid", "Na2SO3"],
         produce() {
             return {
-                observation: "Purple KMnO₄ decolourised to colourless. SO₃²⁻ reduces MnO₄⁻.",
+                observation: "KMnO₄ tím mất màu thành không màu. SO₃²⁻ khử MnO₄⁻.",
                 newColor: "#f5f5f5",
-                colorChange: "purple → colourless",
+                colorChange: "tím → không màu",
             };
         },
         blind() {
             return {
-                observation: "Purple solution decolourised to colourless.",
-                colorChange: "purple → colourless",
+                observation: "Dung dịch tím mất màu thành không màu.",
+                colorChange: "tím → không màu",
             };
         },
     },
@@ -290,15 +290,15 @@ export const REACTION_RULES = [
         requires: ["KMnO4_acid", "FeSO4"],
         produce() {
             return {
-                observation: "Purple KMnO₄ rapidly decolourised. Fe²⁺ oxidised to Fe³⁺ (MnO₄⁻ → Mn²⁺). Solution turns pale yellow-orange from Fe³⁺ ions.",
+                observation: "KMnO₄ tím mất màu nhanh chóng. Fe²⁺ oxy hóa thành Fe³⁺ (MnO₄⁻ → Mn²⁺). Dung dịch chuyển vàng nhạt-cam từ ion Fe³⁺.",
                 newColor: "#d4a060",
-                colorChange: "purple → pale yellow-orange (Fe³⁺ formed)",
+                colorChange: "tím → vàng nhạt-cam (Fe³⁺ hình thành)",
             };
         },
         blind() {
             return {
-                observation: "Purple solution rapidly decolourised. Resulting solution is pale yellow-orange.",
-                colorChange: "purple → pale yellow-orange",
+                observation: "Dung dịch tím mất màu nhanh chóng. Dung dịch kết quả vàng nhạt-cam.",
+                colorChange: "tím → vàng nhạt-cam",
             };
         },
     },
@@ -307,36 +307,36 @@ export const REACTION_RULES = [
         requires: ["KMnO4_acid", "H2O2"],
         produce() {
             return {
-                observation: "Purple KMnO₄ rapidly decolourised. H₂O₂ acts as reductant. Effervescence — O₂ gas evolved (relights glowing splint).",
+                observation: "KMnO₄ tím mất màu nhanh chóng. H₂O₂ hoạt động như chất khử. Sủi bọt — khí O₂ thoát ra (thắp sáng que gỗ cháy đỏ).",
                 newColor: "#f5f5f5",
-                colorChange: "purple → colourless",
-                gas: "O₂ – relights glowing splint",
+                colorChange: "tím → không màu",
+                gas: "O₂ – thắp sáng que gỗ cháy đỏ",
             };
         },
         blind() {
             return {
-                observation: "Purple solution rapidly decolourised. Effervescence — colourless gas evolved (relights glowing splint).",
-                gas: "Colourless gas; relights glowing splint",
+                observation: "Dung dịch tím mất màu nhanh chóng. Sủi bọt — khí không màu thoát ra (thắp sáng que gỗ cháy đỏ).",
+                gas: "Khí không màu; thắp sáng que gỗ cháy đỏ",
             };
         },
     },
     {
         id: "redox/kmno4-ki",
-        // NH4I also contains I⁻ — same oxidation by KMnO₄
+        // NH4I cũng chứa I⁻ — oxy hóa tương tự bởi KMnO₄
         matches: (chemicals) =>
             chemicals.includes("KMnO4_acid") &&
             (chemicals.includes("KI") || chemicals.includes("NH4I")),
         produce() {
             return {
-                observation: "I⁻ oxidised to I₂ by MnO₄⁻. Solution turns deep yellow-brown (I₂). Add starch to confirm — turns blue-black. KMnO₄ purple consumed.",
+                observation: "I⁻ oxy hóa thành I₂ bởi MnO₄⁻. Dung dịch chuyển vàng nâu sâu (I₂). Thêm tinh bột để xác nhận — chuyển xanh đen. KMnO₄ tím tiêu thụ.",
                 newColor: "#6a4a10",
-                colorChange: "purple → yellow-brown (I₂ liberated)",
+                colorChange: "tím → vàng nâu (I₂ giải phóng)",
             };
         },
         blind() {
             return {
-                observation: "Purple solution fades. Resulting solution turns deep yellow-brown. Add starch → blue-black colour appears.",
-                colorChange: "purple → yellow-brown",
+                observation: "Dung dịch tím nhạt. Dung dịch kết quả chuyển vàng nâu sâu. Thêm tinh bột → màu xanh đen xuất hiện.",
+                colorChange: "tím → vàng nâu",
             };
         },
     },
@@ -345,16 +345,16 @@ export const REACTION_RULES = [
         requires: ["KMnO4_acid", "oxalic_acid"],
         produce() {
             return {
-                observation: "Purple KMnO₄ decolourised slowly at room temperature, rapidly on warming. CO₂ effervescence. Classic autocatalytic reaction — accelerates as Mn²⁺ builds up.",
+                observation: "KMnO₄ tím mất màu chậm ở nhiệt độ phòng, nhanh chóng khi đun nóng. Sủi bọt CO₂. Phản ứng tự xúc tác cổ điển — tăng tốc khi Mn²⁺ tích tụ.",
                 newColor: "#f5f5f5",
-                colorChange: "purple → colourless",
+                colorChange: "tím → không màu",
                 gas: "CO₂",
             };
         },
         blind() {
             return {
-                observation: "Purple solution decolourised slowly at room temperature, rapidly on warming. Effervescence of colourless, odourless gas. Reaction rate accelerates on its own.",
-                gas: "Colourless, odourless gas",
+                observation: "Dung dịch tím mất màu chậm ở nhiệt độ phòng, nhanh chóng khi đun nóng. Sủi bọt khí không màu, không mùi. Tốc độ phản ứng tăng tốc tự nhiên.",
+                gas: "Khí không màu, không mùi",
             };
         },
     },
@@ -363,15 +363,15 @@ export const REACTION_RULES = [
         requires: ["KI", "H2O2"],
         produce() {
             return {
-                observation: "H₂O₂ oxidises I⁻ to I₂. Solution turns yellow-brown. Add starch solution → turns blue-black, confirming I₂ present.",
+                observation: "H₂O₂ oxy hóa I⁻ thành I₂. Dung dịch chuyển vàng nâu. Thêm dung dịch tinh bột → chuyển xanh đen, xác nhận I₂ có mặt.",
                 newColor: "#9a7020",
-                colorChange: "colourless → yellow-brown (I₂)",
+                colorChange: "không màu → vàng nâu (I₂)",
             };
         },
         blind() {
             return {
-                observation: "Solution turns yellow-brown. Add starch solution → turns blue-black.",
-                colorChange: "colourless → yellow-brown",
+                observation: "Dung dịch chuyển vàng nâu. Thêm dung dịch tinh bột → chuyển xanh đen.",
+                colorChange: "không màu → vàng nâu",
             };
         },
     },
@@ -380,44 +380,44 @@ export const REACTION_RULES = [
         requires: ["KI", "CuSO4"],
         produce() {
             return {
-                observation: "Cu²⁺ oxidises I⁻ to I₂. Cream/buff precipitate of copper(I) iodide (CuI) forms. Solution turns yellow-brown from I₂. Add starch → blue-black.",
+                observation: "Cu²⁺ oxy hóa I⁻ thành I₂. Kết tủa kem/buff của copper(I) iodide (CuI) hình thành. Dung dịch chuyển vàng nâu từ I₂. Thêm tinh bột → xanh đen.",
                 newColor: "#9a8060",
-                precipitate: "CuI(s) – cream/buff ppt",
+                precipitate: "CuI(s) – kết tủa kem/buff",
                 hasPrecipitate: true,
-                colorChange: "blue → yellow-brown (CuI ppt + I₂ in solution)",
+                colorChange: "xanh → vàng nâu (kết tủa CuI + I₂ trong dung dịch)",
             };
         },
         blind() {
             return {
-                observation: "Cream/buff precipitate forms. Solution turns yellow-brown. Add starch → blue-black colour appears.",
-                precipitate: "Cream/buff solid precipitate",
-                colorChange: "coloured solution → cream ppt + yellow-brown solution",
+                observation: "Kết tủa kem/buff hình thành. Dung dịch chuyển vàng nâu. Thêm tinh bột → màu xanh đen xuất hiện.",
+                precipitate: "Kết tủa rắn kem/buff",
+                colorChange: "dung dịch màu → kết tủa kem + dung dịch vàng nâu",
             };
         },
     },
 
-    // ── Fe³⁺ oxidises I⁻ (FeCl3 + KI) ───────────────────────────────────────
-    // MUST precede fecl3-naoh so the I⁻ test fires before a plain NaOH test.
+    // ── Fe³⁺ oxy hóa I⁻ (FeCl3 + KI) ───────────────────────────────────────
+    // PHẢI đứng trước fecl3-naoh để test I⁻ kích hoạt trước test NaOH thuần.
     {
         id: "redox/fecl3-ki",
         matches: (chemicals) => chemicals.includes("KI") && (chemicals.includes("FeCl3") || chemicals.includes("fe3_aq")),
         produce() {
             return {
-                observation: "Fe³⁺ oxidises I⁻ to I₂. Solution turns deep yellow-brown (I₂ formed). Fe³⁺ reduced to Fe²⁺ (pale green). Add starch → blue-black confirms I₂. Key test: Fe³⁺ oxidises I⁻ but Fe²⁺ does NOT — use to distinguish FeSO₄ from FeCl₃.",
+                observation: "Fe³⁺ oxy hóa I⁻ thành I₂. Dung dịch chuyển vàng nâu sâu (I₂ hình thành). Fe³⁺ khử thành Fe²⁺ (xanh nhạt). Thêm tinh bột → xanh đen xác nhận I₂. Test chính: Fe³⁺ oxy hóa I⁻ nhưng Fe²⁺ KHÔNG — dùng để phân biệt FeSO₄ với FeCl₃.",
                 newColor: "#8a6010",
-                colorChange: "orange-brown → deep yellow-brown (I₂ liberated; Fe³⁺ → Fe²⁺)",
+                colorChange: "cam nâu → vàng nâu sâu (I₂ giải phóng; Fe³⁺ → Fe²⁺)",
             };
         },
         blind() {
             return {
-                observation: "Solution turns deep yellow-brown. Add starch → blue-black colour confirms presence of an oxidising species in the unknown. Fading of original colour.",
-                colorChange: "coloured solution → deep yellow-brown; starch → blue-black",
+                observation: "Dung dịch chuyển vàng nâu sâu. Thêm tinh bột → màu xanh đen xác nhận sự có mặt của loài oxy hóa trong mẫu không xác định. Nhạt màu gốc.",
+                colorChange: "dung dịch màu → vàng nâu sâu; tinh bột → xanh đen",
             };
         },
     },
 
-    // ── Fe³⁺ cation tests (FeCl3) ─────────────────────────────────────────────
-    // Must precede naoh-cuso4 and nh3-cuso4 rules.
+    // ── Test cation Fe³⁺ (FeCl3) ─────────────────────────────────────────────
+    // Phải đứng trước naoh-cuso4 và nh3-cuso4 rules.
     {
         id: "qualitative/fecl3-naoh",
         matches: (chemicals) =>
@@ -426,20 +426,20 @@ export const REACTION_RULES = [
             const isAmmoniumIron = (vessel.contents || []).some(c => c.chemical === "fe3_aq");
             return {
                 observation: isAmmoniumIron
-                    ? "Rust-brown/red-brown precipitate of iron(III) hydroxide Fe(OH)₃ forms immediately. Insoluble in excess NaOH. On warming, pungent ammonia gas (NH₃) evolves — turns damp red litmus paper blue. Confirms both Fe³⁺ (rust-brown ppt) and NH₄⁺ (NH₃ on warming). Does NOT dissolve in excess."
-                    : "Rust-brown/red-brown precipitate of iron(III) hydroxide Fe(OH)₃ forms immediately. Insoluble in excess NaOH. Confirms Fe³⁺. Does NOT dissolve in excess (distinction from Al³⁺).",
+                    ? "Kết tủa gỉ nâu/đỏ nâu của iron(III) hydroxide Fe(OH)₃ hình thành ngay lập tức. Không tan trong NaOH dư. Khi đun nóng, khí ammonia (NH₃) nồng nặc thoát ra — chuyển giấy litmus đỏ ẩm thành xanh. Xác nhận cả Fe³⁺ (kết tủa gỉ nâu) và NH₄⁺ (NH₃ khi đun nóng). KHÔNG tan trong dư."
+                    : "Kết tủa gỉ nâu/đỏ nâu của iron(III) hydroxide Fe(OH)₃ hình thành ngay lập tức. Không tan trong NaOH dư. Xác nhận Fe³⁺. KHÔNG tan trong dư (phân biệt với Al³⁺).",
                 newColor: "#b05a10",
-                precipitate: "Fe(OH)₃(s) – rust-brown ppt, insoluble in excess NaOH",
+                precipitate: "Fe(OH)₃(s) – kết tủa gỉ nâu, không tan trong NaOH dư",
                 hasPrecipitate: true,
-                colorChange: "orange-brown → rust-brown precipitate (Fe(OH)₃)",
-                ...(isAmmoniumIron && { gas: "NH₃ – pungent; turns damp red litmus blue (on warming)" }),
+                colorChange: "cam nâu → kết tủa gỉ nâu (Fe(OH)₃)",
+                ...(isAmmoniumIron && { gas: "NH₃ – nồng nặc; chuyển giấy litmus đỏ ẩm thành xanh (khi đun nóng)" }),
             };
         },
         blind() {
             return {
-                observation: "Rust-brown/red-brown precipitate forms immediately. Insoluble in excess NaOH. Does NOT dissolve in excess. On warming, pungent gas evolved — turns damp red litmus blue.",
-                precipitate: "Rust-brown precipitate, insoluble in excess NaOH",
-                colorChange: "→ rust-brown precipitate",
+                observation: "Kết tủa gỉ nâu/đỏ nâu hình thành ngay lập tức. Không tan trong NaOH dư. KHÔNG tan trong dư. Khi đun nóng, khí nồng nặc thoát ra — chuyển giấy litmus đỏ ẩm thành xanh.",
+                precipitate: "Kết tủa gỉ nâu, không tan trong NaOH dư",
+                colorChange: "→ kết tủa gỉ nâu",
             };
         },
     },
@@ -449,39 +449,39 @@ export const REACTION_RULES = [
             chemicals.includes("NH3_aq") && (chemicals.includes("FeCl3") || chemicals.includes("fe3_aq")),
         produce() {
             return {
-                observation: "Rust-brown precipitate of Fe(OH)₃ forms. Insoluble in excess NH₃(aq) — key distinction from Cu²⁺ (which dissolves in excess NH₃ to form deep blue complex).",
+                observation: "Kết tủa gỉ nâu của Fe(OH)₃ hình thành. Không tan trong NH₃(aq) dư — phân biệt chính với Cu²⁺ (tan trong NH₃ dư thành phức xanh sâu).",
                 newColor: "#b05a10",
-                precipitate: "Fe(OH)₃(s) – rust-brown ppt, insoluble in excess NH₃",
+                precipitate: "Fe(OH)₃(s) – kết tủa gỉ nâu, không tan trong NH₃ dư",
                 hasPrecipitate: true,
-                colorChange: "orange-brown → rust-brown precipitate (Fe(OH)₃)",
+                colorChange: "cam nâu → kết tủa gỉ nâu (Fe(OH)₃)",
             };
         },
         blind() {
             return {
-                observation: "Rust-brown precipitate forms. Insoluble in excess NH₃(aq).",
-                precipitate: "Rust-brown precipitate, insoluble in excess NH₃",
-                colorChange: "→ rust-brown precipitate",
+                observation: "Kết tủa gỉ nâu hình thành. Không tan trong NH₃(aq) dư.",
+                precipitate: "Kết tủa gỉ nâu, không tan trong NH₃ dư",
+                colorChange: "→ kết tủa gỉ nâu",
             };
         },
     },
 
-    // ── NH4⁺ cation test (NH4Cl) ──────────────────────────────────────────────
+    // ── Test cation NH4⁺ (NH4Cl) ──────────────────────────────────────────────
     {
         id: "qualitative/nh4cl-naoh-heat",
         requires: ["NH4Cl", "NaOH"],
         actionFilter: "heat",
         produce() {
             return {
-                observation: "On warming with NaOH: pungent smell of ammonia (NH₃). Damp red litmus paper held in vapour turns blue. NH₄⁺ + OH⁻ → NH₃(g) + H₂O. Confirms ammonium ion NH₄⁺.",
-                gas: "NH₃ – pungent gas; turns damp red litmus blue",
-                colorChange: "no visible change in solution (gas evolved)",
+                observation: "Khi đun nóng với NaOH: mùi nồng nặc của ammonia (NH₃). Giấy litmus đỏ ẩm cầm trong hơi chuyển xanh. NH₄⁺ + OH⁻ → NH₃(g) + H₂O. Xác nhận ion ammonium NH₄⁺.",
+                gas: "NH₃ – khí nồng nặc; chuyển giấy litmus đỏ ẩm thành xanh",
+                colorChange: "không thay đổi nhìn thấy trong dung dịch (khí thoát ra)",
             };
         },
         blind() {
             return {
-                observation: "On warming: pungent smell. Damp red litmus paper held in vapour turns blue. No visible change to solution.",
-                gas: "Pungent gas; turns damp red litmus blue",
-                colorChange: "no visible change in solution (gas evolved)",
+                observation: "Khi đun nóng: mùi nồng nặc. Giấy litmus đỏ ẩm cầm trong hơi chuyển xanh. Không thay đổi nhìn thấy đối với dung dịch.",
+                gas: "Khí nồng nặc; chuyển giấy litmus đỏ ẩm thành xanh",
+                colorChange: "không thay đổi nhìn thấy trong dung dịch (khí thoát ra)",
             };
         },
     },
@@ -490,36 +490,36 @@ export const REACTION_RULES = [
         requires: ["NH4Cl", "NaOH"],
         produce() {
             return {
-                observation: "No precipitate at room temperature. On warming, pungent ammonia gas evolved — turns damp red litmus blue. Confirms NH₄⁺. No colour change to solution.",
-                colorChange: "no visible change (NH₃ gas on warming)",
+                observation: "Không kết tủa ở nhiệt độ phòng. Khi đun nóng, khí ammonia nồng nặc thoát ra — chuyển giấy litmus đỏ ẩm thành xanh. Xác nhận NH₄⁺. Không thay đổi màu dung dịch.",
+                colorChange: "không thay đổi nhìn thấy (khí NH₃ khi đun nóng)",
             };
         },
         blind() {
             return {
-                observation: "No precipitate at room temperature. On warming, pungent gas evolved — turns damp red litmus blue. No colour change to solution.",
-                colorChange: "no visible change (pungent gas on warming)",
+                observation: "Không kết tủa ở nhiệt độ phòng. Khi đun nóng, khí nồng nặc thoát ra — chuyển giấy litmus đỏ ẩm thành xanh. Không thay đổi màu dung dịch.",
+                colorChange: "không thay đổi nhìn thấy (khí nồng nặc khi đun nóng)",
             };
         },
     },
 
-    // ── Ca²⁺ tests (CaCl2) ────────────────────────────────────────────────────
+    // ── Test Ca²⁺ (CaCl2) ────────────────────────────────────────────────────
     {
         id: "qualitative/cacl2-naoh",
         requires: ["CaCl2", "NaOH"],
         produce() {
             return {
-                observation: "Slight white precipitate of Ca(OH)₂ (lime) forms — may appear milky rather than a distinct ppt. Ca(OH)₂ is slightly soluble so precipitate dissolves partially. Insoluble in excess NaOH. Confirms Ca²⁺.",
+                observation: "Kết tủa trắng nhẹ của Ca(OH)₂ (vôi) hình thành — có thể xuất hiện sữa hơn là kết tủa rõ ràng. Ca(OH)₂ hơi tan nên kết tủa tan một phần. Không tan trong NaOH dư. Xác nhận Ca²⁺.",
                 newColor: "#f0f0ee",
-                precipitate: "Ca(OH)₂(s) – faint white milky ppt (slightly soluble)",
+                precipitate: "Ca(OH)₂(s) – kết tủa sữa trắng nhạt (hơi tan)",
                 hasPrecipitate: true,
-                colorChange: "colourless → faint milky white (Ca(OH)₂)",
+                colorChange: "không màu → sữa trắng nhạt (Ca(OH)₂)",
             };
         },
         blind() {
             return {
-                observation: "Slight white precipitate forms — may appear milky rather than a distinct ppt. Slightly soluble so precipitate may partially dissolve. Insoluble in excess NaOH.",
-                precipitate: "Faint white milky precipitate (slightly soluble)",
-                colorChange: "colourless → faint milky white",
+                observation: "Kết tủa trắng nhẹ hình thành — có thể xuất hiện sữa hơn là kết tủa rõ ràng. Hơi tan nên kết tủa có thể tan một phần. Không tan trong NaOH dư.",
+                precipitate: "Kết tủa sữa trắng nhạt (hơi tan)",
+                colorChange: "không màu → sữa trắng nhạt",
             };
         },
     },
@@ -528,23 +528,23 @@ export const REACTION_RULES = [
         requires: ["CaCl2", "Na2CO3"],
         produce() {
             return {
-                observation: "White precipitate of calcium carbonate (CaCO₃) forms immediately. Dissolves with effervescence in dilute hydrochloric acid. Ca²⁺ confirmed.",
+                observation: "Kết tủa trắng của calcium carbonate (CaCO₃) hình thành ngay lập tức. Tan với sủi bọt trong axit hydrochloric loãng. Ca²⁺ xác nhận.",
                 newColor: "#f0f0f0",
-                precipitate: "CaCO₃(s) – white ppt; dissolves in dilute HCl with CO₂ effervescence",
+                precipitate: "CaCO₃(s) – kết tủa trắng; tan trong HCl loãng với sủi bọt CO₂",
                 hasPrecipitate: true,
-                colorChange: "colourless → milky white (CaCO₃)",
+                colorChange: "không màu → sữa trắng (CaCO₃)",
             };
         },
         blind() {
             return {
-                observation: "White precipitate forms immediately. Dissolves with effervescence in dilute hydrochloric acid.",
-                precipitate: "White precipitate; dissolves in dilute HCl with effervescence",
-                colorChange: "colourless → white precipitate",
+                observation: "Kết tủa trắng hình thành ngay lập tức. Tan với sủi bọt trong axit hydrochloric loãng.",
+                precipitate: "Kết tủa trắng; tan trong HCl loãng với sủi bọt",
+                colorChange: "không màu → kết tủa trắng",
             };
         },
     },
 
-    // ── Cu₂O + acid ───────────────────────────────────────────────────────────
+    // ── Cu₂O + axit ───────────────────────────────────────────────────────────
     {
         id: "qualitative/cu2o-h2so4",
         matches: (chemicals) =>
@@ -552,18 +552,18 @@ export const REACTION_RULES = [
             (chemicals.includes("H2SO4") || chemicals.includes("HCl")),
         produce() {
             return {
-                observation: "Cu₂O dissolves in warm acid. Disproportionation: Cu⁺ → Cu⁰ + Cu²⁺. Residue: red-brown copper metal. Filtrate: pale blue solution (CuSO₄/CuCl₂, Cu²⁺ ions). Filter to separate. Filtrate tests positive with NaOH (pale blue Cu(OH)₂ ppt).",
+                observation: "Cu₂O tan trong axit ấm. Phân ly: Cu⁺ → Cu⁰ + Cu²⁺. Cặn: kim loại đồng đỏ nâu. Dung dịch lọc: dung dịch xanh nhạt (CuSO₄/CuCl₂, ion Cu²⁺). Lọc để tách. Dung dịch lọc test dương tính với NaOH (kết tủa Cu(OH)₂ xanh nhạt).",
                 newColor: "#b3d9ff",
-                precipitate: "Cu(s) – red-brown metallic residue from disproportionation",
+                precipitate: "Cu(s) – cặn kim loại đỏ nâu từ phân ly",
                 hasPrecipitate: true,
-                colorChange: "red solid → red-brown Cu residue + pale blue Cu²⁺ filtrate",
+                colorChange: "rắn đỏ → cặn Cu đỏ nâu + dung dịch lọc xanh nhạt Cu²⁺",
             };
         },
         blind() {
             return {
-                observation: "Solid dissolves in warm acid. Residue: red-brown metal. Filtrate: pale blue solution. Filter to separate. Filtrate tests positive with NaOH (pale blue precipitate).",
-                precipitate: "Red-brown solid metallic residue",
-                colorChange: "solid → red-brown residue + pale blue filtrate",
+                observation: "Rắn tan trong axit ấm. Cặn: kim loại đỏ nâu. Dung dịch lọc: dung dịch xanh nhạt. Lọc để tách. Dung dịch lọc test dương tính với NaOH (kết tủa xanh nhạt).",
+                precipitate: "Cặn rắn kim loại đỏ nâu",
+                colorChange: "rắn → cặn đỏ nâu + dung dịch lọc xanh nhạt",
             };
         },
     },
@@ -574,15 +574,15 @@ export const REACTION_RULES = [
         requires: ["KMnO4_acid", "KBr"],
         produce() {
             return {
-                observation: "Purple KMnO₄ slowly decolourises. Br⁻ oxidised to Br₂. Solution turns orange-brown (Br₂). Less rapid than with I⁻ — reducing power: I⁻ > Br⁻ > Cl⁻. Add organic solvent (e.g. cyclohexane) → orange-brown organic layer confirms Br₂. Confirms Br⁻.",
+                observation: "KMnO₄ tím chậm mất màu. Br⁻ oxy hóa thành Br₂. Dung dịch chuyển cam nâu (Br₂). Chậm hơn với I⁻ — sức khử: I⁻ > Br⁻ > Cl⁻. Thêm dung môi hữu cơ (vd: cyclohexane) → lớp hữu cơ cam nâu xác nhận Br₂. Xác nhận Br⁻.",
                 newColor: "#c87820",
-                colorChange: "purple → orange-brown (Br₂ liberated; Br⁻ confirmed)",
+                colorChange: "tím → cam nâu (Br₂ giải phóng; Br⁻ xác nhận)",
             };
         },
         blind() {
             return {
-                observation: "Purple solution slowly decolourises. Solution turns orange-brown. If organic solvent added → orange-brown organic layer forms.",
-                colorChange: "purple → orange-brown",
+                observation: "Dung dịch tím chậm mất màu. Dung dịch chuyển cam nâu. Nếu thêm dung môi hữu cơ → lớp hữu cơ cam nâu hình thành.",
+                colorChange: "tím → cam nâu",
             };
         },
     },
@@ -591,24 +591,24 @@ export const REACTION_RULES = [
         requires: ["KMnO4_acid", "NaNO2"],
         produce() {
             return {
-                observation: "Purple KMnO₄ rapidly decolourised. NO₂⁻ is oxidised to NO₃⁻. MnO₄⁻ reduced to Mn²⁺. Confirms reducing nitrite (NO₂⁻) — not shown by nitrate (NO₃⁻).",
+                observation: "KMnO₄ tím mất màu nhanh chóng. NO₂⁻ oxy hóa thành NO₃⁻. MnO₄⁻ khử thành Mn²⁺. Xác nhận nitrite khử (NO₂⁻) — không hiển thị bởi nitrate (NO₃⁻).",
                 newColor: "#f5f5f5",
-                colorChange: "purple → colourless (NO₂⁻ reduces KMnO₄; NO₃⁻ does not)",
+                colorChange: "tím → không màu (NO₂⁻ khử KMnO₄; NO₃⁻ không)",
             };
         },
         blind() {
             return {
-                observation: "Purple solution rapidly decolourised.",
-                colorChange: "purple → colourless",
+                observation: "Dung dịch tím mất màu nhanh chóng.",
+                colorChange: "tím → không màu",
             };
         },
     },
 
-    // ── Silver nitrate tests ───────────────────────────────────────────────────
-    // Must precede BaCl2 rules because BaCl2 contains Cl⁻ (would precipitate AgCl).
+    // ── Test bạc nitrat ───────────────────────────────────────────────────
+    // Phải đứng trước rules BaCl2 vì BaCl2 chứa Cl⁻ (sẽ kết tủa AgCl).
     {
         id: "qualitative/agno3-chloride",
-        // Cl⁻ sources: HCl, NaCl, BaCl2, FeCl3, NH4Cl, CaCl2
+        // Nguồn Cl⁻: HCl, NaCl, BaCl2, FeCl3, NH4Cl, CaCl2
         matches: (chemicals) =>
             chemicals.includes("AgNO3") &&
             (chemicals.includes("HCl") || chemicals.includes("NaCl") ||
@@ -616,37 +616,37 @@ export const REACTION_RULES = [
              chemicals.includes("NH4Cl") || chemicals.includes("CaCl2")),
         produce() {
             return {
-                observation: "Curdy white precipitate of silver chloride (AgCl) forms immediately. Turns grey-purple on exposure to sunlight. Dissolves readily in dilute and concentrated NH₃(aq). Halide confirmed as Cl⁻.",
+                observation: "Kết tủa trắng vón cục của bạc chloride (AgCl) hình thành ngay lập tức. Chuyển xám tím khi tiếp xúc với ánh sáng mặt trời. Tan dễ dàng trong NH₃(aq) loãng và cô đặc. Halogen xác nhận là Cl⁻.",
                 newColor: "#f0f0f0",
-                precipitate: "AgCl(s) – curdy white ppt; soluble in dil. NH₃(aq)",
+                precipitate: "AgCl(s) – kết tủa trắng vón cục; tan trong NH₃ loãng",
                 hasPrecipitate: true,
-                colorChange: "colourless → white curdy (AgCl)",
+                colorChange: "không màu → trắng vón cục (AgCl)",
             };
         },
         blind() {
             return {
-                observation: "Curdy white precipitate forms immediately. Turns grey-purple on exposure to sunlight. Dissolves readily in dilute and concentrated NH₃(aq).",
-                precipitate: "Curdy white precipitate; soluble in dilute NH₃(aq)",
-                colorChange: "colourless → white curdy precipitate",
+                observation: "Kết tủa trắng vón cục hình thành ngay lập tức. Chuyển xám tím khi tiếp xúc với ánh sáng mặt trời. Tan dễ dàng trong NH₃ loãng và cô đặc.",
+                precipitate: "Kết tủa trắng vón cục; tan trong NH₃ loãng",
+                colorChange: "không màu → kết tủa trắng vón cục",
             };
         },
     },
     {
         id: "qualitative/agno3-fe3aq",
-        // fe3_aq contains SO₄²⁻ but no Cl⁻/Br⁻/I⁻ — no AgX halide precipitate
+        // fe3_aq chứa SO₄²⁻ nhưng không Cl⁻/Br⁻/I⁻ — không kết tủa AgX halogen
         matches: (chemicals) =>
             chemicals.includes("AgNO3") && chemicals.includes("fe3_aq"),
         produce() {
             return {
-                observation: "No curdy white precipitate of AgCl forms. Confirms absence of Cl⁻, Br⁻ and I⁻. Any slight turbidity (Ag₂SO₄, partially soluble) dissolves on addition of NH₃(aq). The AgNO₃ test is negative for halides.",
+                observation: "Không kết tủa trắng vón cục của AgCl. Xác nhận không có Cl⁻, Br⁻ và I⁻. Bất kỳ độ đục nhẹ nào (Ag₂SO₄, tan một phần) tan khi thêm NH₃(aq). Test AgNO₃ âm tính cho halogen.",
                 newColor: "#c46008",
-                colorChange: "orange-brown → no significant change (no halide precipitate)",
+                colorChange: "cam nâu → không thay đổi đáng kể (không kết tủa halogen)",
             };
         },
         blind() {
             return {
-                observation: "No curdy precipitate forms with AgNO₃. Any slight turbidity dissolves on adding NH₃(aq). Confirms no Cl⁻, Br⁻ or I⁻ present.",
-                colorChange: "no significant change (no halide precipitate)",
+                observation: "Không kết tủa vón cục với AgNO₃. Bất kỳ độ đục nhẹ nào tan khi thêm NH₃(aq). Xác nhận không có Cl⁻, Br⁻ hoặc I⁻.",
+                colorChange: "không thay đổi đáng kể (không kết tủa halogen)",
             };
         },
     },
@@ -655,41 +655,41 @@ export const REACTION_RULES = [
         requires: ["AgNO3", "KBr"],
         produce() {
             return {
-                observation: "Cream/pale cream precipitate of silver bromide (AgBr) forms immediately. Insoluble in dilute NH₃; dissolves only in concentrated NH₃(aq). Halide confirmed as Br⁻.",
+                observation: "Kết tủa kem/kem nhạt của bạc bromide (AgBr) hình thành ngay lập tức. Không tan trong NH₃ loãng; chỉ tan trong NH₃(aq) cô đặc. Halogen xác nhận là Br⁻.",
                 newColor: "#fffae0",
-                precipitate: "AgBr(s) – cream ppt; insoluble in dil. NH₃; dissolves in conc. NH₃",
+                precipitate: "AgBr(s) – kết tủa kem; không tan trong NH₃ loãng; tan trong NH₃ cô đặc",
                 hasPrecipitate: true,
-                colorChange: "colourless → cream (AgBr)",
+                colorChange: "không màu → kem (AgBr)",
             };
         },
         blind() {
             return {
-                observation: "Cream/pale cream precipitate forms immediately. Insoluble in dilute NH₃; dissolves only in concentrated NH₃(aq).",
-                precipitate: "Cream precipitate; insoluble in dilute NH₃; dissolves in conc. NH₃",
-                colorChange: "colourless → cream precipitate",
+                observation: "Kết tủa kem/kem nhạt hình thành ngay lập tức. Không tan trong NH₃ loãng; chỉ tan trong NH₃ cô đặc.",
+                precipitate: "Kết tủa kem; không tan trong NH₃ loãng; tan trong NH₃ cô đặc",
+                colorChange: "không màu → kết tủa kem",
             };
         },
     },
     {
         id: "qualitative/agno3-iodide",
-        // NH4I also gives AgI pale yellow ppt insoluble in NH₃
+        // NH4I cũng cho kết tủa AgI vàng nhạt không tan trong NH₃
         matches: (chemicals) =>
             chemicals.includes("AgNO3") &&
             (chemicals.includes("KI") || chemicals.includes("NH4I")),
         produce() {
             return {
-                observation: "Pale yellow precipitate of silver iodide (AgI) forms immediately. Insoluble in both dilute and concentrated NH₃(aq). Halide confirmed as I⁻.",
+                observation: "Kết tủa vàng nhạt của bạc iodide (AgI) hình thành ngay lập tức. Không tan trong cả NH₃ loãng và cô đặc. Halogen xác nhận là I⁻.",
                 newColor: "#ffffa0",
-                precipitate: "AgI(s) – pale yellow ppt; insoluble in NH₃ (any concentration)",
+                precipitate: "AgI(s) – kết tủa vàng nhạt; không tan trong NH₃ (bất kỳ nồng độ nào)",
                 hasPrecipitate: true,
-                colorChange: "colourless → pale yellow (AgI)",
+                colorChange: "không màu → vàng nhạt (AgI)",
             };
         },
         blind() {
             return {
-                observation: "Pale yellow precipitate forms immediately. Insoluble in both dilute and concentrated NH₃(aq).",
-                precipitate: "Pale yellow precipitate; insoluble in NH₃ (any concentration)",
-                colorChange: "colourless → pale yellow precipitate",
+                observation: "Kết tủa vàng nhạt hình thành ngay lập tức. Không tan trong cả NH₃ loãng và cô đặc.",
+                precipitate: "Kết tủa vàng nhạt; không tan trong NH₃ (bất kỳ nồng độ nào)",
+                colorChange: "không màu → kết tủa vàng nhạt",
             };
         },
     },
@@ -698,16 +698,16 @@ export const REACTION_RULES = [
         requires: ["AgNO3", "H2SO4"],
         produce() {
             return {
-                observation: "White/off-white precipitate of silver sulfate (Ag₂SO₄) — less dense/curdy than AgCl. Slightly soluble in water. Soluble in excess dilute H₂SO₄.",
+                observation: "Kết tủa trắng/trắng nhạt của bạc sulfate (Ag₂SO₄) — ít dày/vón cục hơn AgCl. Hơi tan trong nước. Tan trong H₂SO₄ loãng dư.",
                 newColor: "#f8f8f0",
-                precipitate: "Ag₂SO₄(s) – white ppt (slightly soluble)",
+                precipitate: "Ag₂SO₄(s) – kết tủa trắng (hơi tan)",
                 hasPrecipitate: true,
             };
         },
         blind() {
             return {
-                observation: "White/off-white precipitate forms — less dense/curdy than some silver precipitates. Slightly soluble in water. Soluble in excess dilute acid.",
-                precipitate: "White precipitate (slightly soluble)",
+                observation: "Kết tủa trắng/trắng nhạt hình thành — ít dày/vón cục hơn một số kết tủa bạc. Hơi tan trong nước. Tan trong axit loãng dư.",
+                precipitate: "Kết tủa trắng (hơi tan)",
             };
         },
     },
@@ -716,18 +716,18 @@ export const REACTION_RULES = [
         requires: ["AgNO3", "Na2CO3"],
         produce() {
             return {
-                observation: "Pale yellow/cream precipitate of silver carbonate (Ag₂CO₃) forms. Soluble in dilute nitric acid.",
+                observation: "Kết tủa vàng nhạt/kem của bạc carbonate (Ag₂CO₃) hình thành. Tan trong axit nitric loãng.",
                 newColor: "#fffacc",
-                precipitate: "Ag₂CO₃(s) – pale yellow ppt; soluble in dil. HNO₃",
+                precipitate: "Ag₂CO₃(s) – kết tủa vàng nhạt; tan trong HNO₃ loãng",
                 hasPrecipitate: true,
-                colorChange: "colourless → pale yellow (Ag₂CO₃)",
+                colorChange: "không màu → vàng nhạt (Ag₂CO₃)",
             };
         },
         blind() {
             return {
-                observation: "Pale yellow/cream precipitate forms. Soluble in dilute nitric acid.",
-                precipitate: "Pale yellow precipitate; soluble in dilute HNO₃",
-                colorChange: "colourless → pale yellow precipitate",
+                observation: "Kết tủa vàng nhạt/kem hình thành. Tan trong axit nitric loãng.",
+                precipitate: "Kết tủa vàng nhạt; tan trong HNO₃ loãng",
+                colorChange: "không màu → kết tủa vàng nhạt",
             };
         },
     },
@@ -736,16 +736,16 @@ export const REACTION_RULES = [
         requires: ["AgNO3", "Na2SO3"],
         produce() {
             return {
-                observation: "White precipitate of silver sulfite (Ag₂SO₃) forms. Darkens to brown/black on standing as Ag₂S forms.",
+                observation: "Kết tủa trắng của bạc sulfite (Ag₂SO₃) hình thành. Tối thành nâu/đen khi đứng yên khi Ag₂S hình thành.",
                 newColor: "#c0b8a8",
-                precipitate: "Ag₂SO₃(s) – white ppt; darkens to Ag₂S on standing",
+                precipitate: "Ag₂SO₃(s) – kết tủa trắng; tối thành Ag₂S khi đứng yên",
                 hasPrecipitate: true,
             };
         },
         blind() {
             return {
-                observation: "White precipitate forms. Darkens to brown/black on standing.",
-                precipitate: "White precipitate; darkens to brown/black on standing",
+                observation: "Kết tủa trắng hình thành. Tối thành nâu/đen khi đứng yên.",
+                precipitate: "Kết tủa trắng; tối thành nâu/đen khi đứng yên",
             };
         },
     },
@@ -754,18 +754,18 @@ export const REACTION_RULES = [
         requires: ["AgNO3", "Na2S2O3"],
         produce() {
             return {
-                observation: "White precipitate of Ag₂S₂O₃ forms immediately. Rapidly turns yellow then dark brown-black as Ag₂S forms — the basis of photographic fixing chemistry.",
+                observation: "Kết tủa trắng của Ag₂S₂O₃ hình thành ngay lập tức. Nhanh chóng chuyển vàng sau đó nâu đen khi Ag₂S hình thành — cơ sở của hóa học sửa ảnh.",
                 newColor: "#5a3a20",
-                precipitate: "Ag₂S₂O₃ → Ag₂S – white → brown-black ppt",
+                precipitate: "Ag₂S₂O₃ → Ag₂S – kết tủa trắng → nâu đen",
                 hasPrecipitate: true,
-                colorChange: "white → yellow → dark brown-black (Ag₂S)",
+                colorChange: "trắng → vàng → nâu đen tối (Ag₂S)",
             };
         },
         blind() {
             return {
-                observation: "White precipitate forms immediately. Rapidly turns yellow then dark brown-black on standing.",
-                precipitate: "White → brown-black precipitate (darkens rapidly)",
-                colorChange: "white → yellow → dark brown-black",
+                observation: "Kết tủa trắng hình thành ngay lập tức. Nhanh chóng chuyển vàng sau đó nâu đen khi đứng yên.",
+                precipitate: "Kết tủa trắng → nâu đen (tối nhanh chóng)",
+                colorChange: "trắng → vàng → nâu đen tối",
             };
         },
     },
@@ -774,18 +774,18 @@ export const REACTION_RULES = [
         requires: ["AgNO3", "NaOH"],
         produce() {
             return {
-                observation: "Dark brown precipitate of silver oxide (Ag₂O) forms. (AgOH is unstable and rapidly dehydrates to Ag₂O.) Soluble in excess NH₃(aq).",
+                observation: "Kết tủa nâu đen của bạc oxide (Ag₂O) hình thành. (AgOH không ổn định và nhanh chóng mất nước thành Ag₂O.) Tan trong NH₃(aq) dư.",
                 newColor: "#6b4f3a",
-                precipitate: "Ag₂O(s) – dark brown ppt",
+                precipitate: "Ag₂O(s) – kết tủa nâu đen",
                 hasPrecipitate: true,
-                colorChange: "colourless → dark brown (Ag₂O)",
+                colorChange: "không màu → nâu đen (Ag₂O)",
             };
         },
         blind() {
             return {
-                observation: "Dark brown precipitate forms. Soluble in excess NH₃(aq).",
-                precipitate: "Dark brown precipitate",
-                colorChange: "colourless → dark brown precipitate",
+                observation: "Kết tủa nâu đen hình thành. Tan trong NH₃(aq) dư.",
+                precipitate: "Kết tủa nâu đen",
+                colorChange: "không màu → kết tủa nâu đen",
             };
         },
     },
@@ -794,47 +794,47 @@ export const REACTION_RULES = [
         requires: ["AgNO3", "NH3_aq"],
         produce() {
             return {
-                observation: "Pale brown precipitate (Ag₂O) forms with small amount of NH₃, then dissolves in excess NH₃ giving colourless diamminesilver(I) complex [Ag(NH₃)₂]⁺ — Tollens' reagent. No persistent precipitate in excess.",
+                observation: "Kết tủa nâu nhạt (Ag₂O) hình thành với lượng NH₃ nhỏ, sau đó tan trong NH₃ dư cho dung dịch không màu phức diamminesilver(I) [Ag(NH₃)₂]⁺ — thuốc thử Tollens. Không kết tủa bền vững trong dư.",
                 newColor: "#f5f5f5",
-                colorChange: "colourless → pale brown → colourless [Ag(NH₃)₂]⁺ (Tollens')",
+                colorChange: "không màu → nâu nhạt → không màu [Ag(NH₃)₂]⁺ (Tollens)",
             };
         },
         blind() {
             return {
-                observation: "Pale brown precipitate forms with small amount of reagent, then dissolves in excess giving a colourless solution. No persistent precipitate in excess.",
-                colorChange: "colourless → pale brown → colourless in excess",
+                observation: "Kết tủa nâu nhạt hình thành với lượng thuốc thử nhỏ, sau đó tan trong dư cho dung dịch không màu. Không kết tủa bền vững trong dư.",
+                colorChange: "không màu → nâu nhạt → không màu trong dư",
             };
         },
     },
 
-    // ── Na2CO3 + FeCl3 (hydrolysis — ppt + CO2) ──────────────────────────────
-    // Carbonate does NOT precipitate iron carbonate: Fe³⁺ hydrolyses preferentially.
-    // MUST be placed before acid-carbonate and bacl2-carbonate rules.
+    // ── Na2CO3 + FeCl3 (thuỷ phân — kết tủa + CO2) ──────────────────────────────
+    // Carbonate KHÔNG kết tủa sắt carbonate: Fe³⁺ thuỷ phân ưu tiên.
+    // PHẢI đặt trước rules axit-carbonate và bacl2-carbonate.
     {
         id: "qualitative/na2co3-fecl3",
         matches: (chemicals) =>
             chemicals.includes("Na2CO3") && (chemicals.includes("FeCl3") || chemicals.includes("fe3_aq")),
         produce() {
             return {
-                observation: "Rust-brown/red-brown precipitate forms immediately. CO₂ effervescence. Fe³⁺ is hydrolysed by CO₃²⁻ to give Fe(OH)₃(s) — not FeCO₃. 2FeCl₃ + 3Na₂CO₃ + 3H₂O → 2Fe(OH)₃↓ + 3CO₂↑ + 6NaCl. The brown ppt distinguishes Fe³⁺ from Ca²⁺ (white ppt) and Cu²⁺ (blue-green ppt).",
+                observation: "Kết tủa gỉ nâu/đỏ nâu hình thành ngay lập tức. Sủi bọt CO₂. Fe³⁺ bị thuỷ phân bởi CO₃²⁻ cho Fe(OH)₃(s) — không phải FeCO₃. 2FeCl₃ + 3Na₂CO₃ + 3H₂O → 2Fe(OH)₃↓ + 3CO₂↑ + 6NaCl. Kết tủa nâu phân biệt Fe³⁺ với Ca²⁺ (kết tủa trắng) và Cu²⁺ (kết tủa xanh lục).",
                 newColor: "#b05a10",
-                precipitate: "Fe(OH)₃(s) – rust-brown ppt (hydrolysis, not FeCO₃)",
+                precipitate: "Fe(OH)₃(s) – kết tủa gỉ nâu (thuỷ phân, không phải FeCO₃)",
                 hasPrecipitate: true,
-                gas: "CO₂ (effervescence)",
-                colorChange: "orange-brown → rust-brown precipitate + effervescence",
+                gas: "CO₂ (sủi bọt)",
+                colorChange: "cam nâu → kết tủa gỉ nâu + sủi bọt",
             };
         },
         blind() {
             return {
-                observation: "Rust-brown precipitate forms immediately with effervescence. CO₂ gas evolved.",
-                precipitate: "Rust-brown precipitate",
-                gas: "Effervescence (CO₂)",
-                colorChange: "coloured solution → rust-brown precipitate + effervescence",
+                observation: "Kết tủa gỉ nâu hình thành ngay lập tức với sủi bọt. Khí CO₂ thoát ra.",
+                precipitate: "Kết tủa gỉ nâu",
+                gas: "Sủi bọt (CO₂)",
+                colorChange: "dung dịch màu → kết tủa gỉ nâu + sủi bọt",
             };
         },
     },
 
-    // ── NaNO2 + acid → brown fumes ────────────────────────────────────────────
+    // ── NaNO2 + axit → khói nâu ────────────────────────────────────────────
     {
         id: "qualitative/nano2-acid",
         matches: (chemicals) =>
@@ -842,22 +842,22 @@ export const REACTION_RULES = [
             (chemicals.includes("HCl") || chemicals.includes("H2SO4")),
         produce() {
             return {
-                observation: "Brown/reddish-brown fumes of NO₂ evolved. Pale blue/colourless NO also formed. Solution turns pale blue then colourless. 3HNO₂ → HNO₃ + 2NO↑ + H₂O (disproportionation). Acidified solution is unstable. Dangerous — fumes are toxic (hood required).",
-                gas: "NO₂ (brown fumes) + NO (colourless); toxic",
-                colorChange: "colourless → pale blue → colourless (with brown fumes above solution)",
+                observation: "Khói nâu/đỏ nâu của NO₂ thoát ra. NO xanh nhạt/không màu cũng hình thành. Dung dịch chuyển xanh nhạt sau đó không màu. 3HNO₂ → HNO₃ + 2NO↑ + H₂O (phân ly). Dung dịch axit hóa không ổn định. Nguy hiểm — khói độc (cần mũ khói).",
+                gas: "NO₂ (khói nâu) + NO (không màu); độc",
+                colorChange: "không màu → xanh nhạt → không màu (với khói nâu trên dung dịch)",
             };
         },
         blind() {
             return {
-                observation: "Brown fumes evolved on adding acid. Solution becomes unstable and colourless. Fumes are toxic.",
-                gas: "Brown fumes; toxic",
-                colorChange: "colourless (brown fumes above solution)",
+                observation: "Khói nâu thoát ra khi thêm axit. Dung dịch trở nên không ổn định và không màu. Khói độc.",
+                gas: "Khói nâu; độc",
+                colorChange: "không màu (khói nâu trên dung dịch)",
             };
         },
     },
 
-    // ── Acid + anion → gas evolution ──────────────────────────────────────────
-    // Before BaCl2 rules: acid decomposes carbonates/sulfites before Ba²⁺ can precipitate them.
+    // ── Axit + anion → thoát khí ──────────────────────────────────────────
+    // Trước rules BaCl2: axit phân hủy carbonate/sulfite trước khi Ba²⁺ có thể kết tủa chúng.
     {
         id: "qualitative/acid-carbonate",
         matches: (chemicals) =>
@@ -865,16 +865,16 @@ export const REACTION_RULES = [
             (chemicals.includes("HCl") || chemicals.includes("H2SO4")),
         produce() {
             return {
-                observation: "Vigorous effervescence. Colourless, odourless CO₂ gas evolved. Turns limewater milky white. Carbonate confirmed: CO₃²⁻ + 2H⁺ → H₂O + CO₂.",
-                gas: "CO₂ – turns limewater milky",
-                colorChange: "effervescence (CO₂)",
+                observation: "Sủi bọt mạnh. Khí CO₂ không màu, không mùi thoát ra. Chuyển nước vôi thành sữa trắng. Carbonate xác nhận: CO₃²⁻ + 2H⁺ → H₂O + CO₂.",
+                gas: "CO₂ – chuyển nước vôi thành sữa",
+                colorChange: "sủi bọt (CO₂)",
             };
         },
         blind() {
             return {
-                observation: "Vigorous effervescence. Colourless, odourless gas evolved. Turns limewater milky white.",
-                gas: "Colourless, odourless gas; turns limewater milky",
-                colorChange: "effervescence",
+                observation: "Sủi bọt mạnh. Khí không màu, không mùi thoát ra. Chuyển nước vôi thành sữa trắng.",
+                gas: "Khí không màu, không mùi; chuyển nước vôi thành sữa",
+                colorChange: "sủi bọt",
             };
         },
     },
@@ -885,36 +885,36 @@ export const REACTION_RULES = [
             (chemicals.includes("HCl") || chemicals.includes("H2SO4")),
         produce() {
             return {
-                observation: "Effervescence of pungent/choking sulfur dioxide (SO₂). Turns damp red litmus blue then bleaches it. Decolourises acidified KMnO₄ solution. SO₃²⁻ + 2H⁺ → H₂O + SO₂.",
-                gas: "SO₂ – pungent choking gas; turns damp litmus red then bleaches",
-                colorChange: "effervescence (SO₂)",
+                observation: "Sủi bọt khí sulfur dioxide (SO₂) nồng nặc/ngột ngạt. Chuyển giấy litmus đỏ ẩm thành xanh sau đó tẩy trắng. Mất màu dung dịch KMnO₄ axit hóa. SO₃²⁻ + 2H⁺ → H₂O + SO₂.",
+                gas: "SO₂ – khí nồng nặc ngột ngạt; chuyển giấy litmus ẩm đỏ sau đó tẩy trắng",
+                colorChange: "sủi bọt (SO₂)",
             };
         },
         blind() {
             return {
-                observation: "Effervescence of pungent/choking gas. Turns damp litmus paper then bleaches it. Decolourises acidified KMnO₄ solution.",
-                gas: "Pungent, choking gas; turns damp litmus paper then bleaches",
-                colorChange: "effervescence (pungent gas)",
+                observation: "Sủi bọt khí nồng nặc/ngột ngạt. Chuyển giấy litmus ẩm sau đó tẩy trắng. Mất màu dung dịch KMnO₄ axit hóa.",
+                gas: "Khí nồng nặc, ngột ngạt; chuyển giấy litmus ẩm sau đó tẩy trắng",
+                colorChange: "sủi bọt (khí nồng nặc)",
             };
         },
     },
 
-    // ── BaCl2 precipitation tests ──────────────────────────────────────────────
+    // ── Test kết tủa BaCl2 ──────────────────────────────────────────────
     {
         id: "qualitative/bacl2-thiosulfate",
         requires: ["BaCl2", "Na2S2O3"],
         produce() {
             return {
-                observation: "No precipitate observed immediately. On standing with H⁺, off-white/pale yellow precipitate forms slowly.",
-                precipitate: "off-white/pale yellow ppt slowly",
+                observation: "Không kết tủa quan sát ngay lập tức. Khi đứng yên với H⁺, kết tủa trắng nhạt/vàng nhạt hình thành chậm.",
+                precipitate: "kết tủa trắng nhạt/vàng nhạt chậm",
                 hasPrecipitate: true,
             };
         },
-        // Observation already describes only physical phenomena — no blind needed.
+        // Quan sát đã mô tả chỉ hiện tượng vật lý — không cần blind.
     },
     {
         id: "qualitative/bacl2-sulfate",
-        // SO4²⁻ sources: H2SO4, CuSO4, FeSO4, fe3_aq, AlNH4SO4_aq (alum)
+        // Nguồn SO4²⁻: H2SO4, CuSO4, FeSO4, fe3_aq, AlNH4SO4_aq (alum)
         matches: (chemicals) =>
             chemicals.includes("BaCl2") &&
             (chemicals.includes("H2SO4") || chemicals.includes("CuSO4") ||
@@ -922,16 +922,16 @@ export const REACTION_RULES = [
              chemicals.includes("AlNH4SO4_aq")),
         produce() {
             return {
-                observation: "White precipitate of barium sulfate (BaSO₄) forms immediately. Insoluble in excess dilute HCl. Sulfate ion confirmed.",
+                observation: "Kết tủa trắng của barium sulfate (BaSO₄) hình thành ngay lập tức. Không tan trong HCl loãng dư. Ion sulfate xác nhận.",
                 newColor: "#f8f8f8",
-                precipitate: "BaSO₄(s) – white ppt, insoluble in dilute HCl",
+                precipitate: "BaSO₄(s) – kết tủa trắng, không tan trong HCl loãng",
                 hasPrecipitate: true,
             };
         },
         blind() {
             return {
-                observation: "White precipitate forms immediately. Insoluble in excess dilute HCl.",
-                precipitate: "White precipitate, insoluble in dilute HCl",
+                observation: "Kết tủa trắng hình thành ngay lập tức. Không tan trong HCl loãng dư.",
+                precipitate: "Kết tủa trắng, không tan trong HCl loãng",
             };
         },
     },
@@ -940,16 +940,16 @@ export const REACTION_RULES = [
         requires: ["BaCl2", "Na2SO3"],
         produce() {
             return {
-                observation: "White precipitate of barium sulfite (BaSO₃) forms. Soluble in excess dilute strong acid — distinguishes SO₃²⁻ from SO₄²⁻.",
+                observation: "Kết tủa trắng của barium sulfite (BaSO₃) hình thành. Tan trong axit mạnh loãng dư — phân biệt SO₃²⁻ với SO₄²⁻.",
                 newColor: "#f5f5f5",
-                precipitate: "BaSO₃(s) – white ppt, soluble in dilute HCl",
+                precipitate: "BaSO₃(s) – kết tủa trắng, tan trong HCl loãng",
                 hasPrecipitate: true,
             };
         },
         blind() {
             return {
-                observation: "White precipitate forms. Soluble in excess dilute strong acid.",
-                precipitate: "White precipitate, soluble in dilute HCl",
+                observation: "Kết tủa trắng hình thành. Tan trong axit mạnh loãng dư.",
+                precipitate: "Kết tủa trắng, tan trong HCl loãng",
             };
         },
     },
@@ -958,36 +958,36 @@ export const REACTION_RULES = [
         requires: ["BaCl2", "Na2CO3"],
         produce() {
             return {
-                observation: "White precipitate of barium carbonate (BaCO₃) forms. Soluble in dilute hydrochloric acid with effervescence — distinguishes CO₃²⁻ from SO₄²⁻ (which is insoluble in HCl).",
+                observation: "Kết tủa trắng của barium carbonate (BaCO₃) hình thành. Tan trong axit hydrochloric loãng với sủi bọt — phân biệt CO₃²⁻ với SO₄²⁻ (không tan trong HCl).",
                 newColor: "#f8f8f8",
-                precipitate: "BaCO₃(s) – white ppt, soluble in dilute HCl (with CO₂)",
+                precipitate: "BaCO₃(s) – kết tủa trắng, tan trong HCl loãng (với CO₂)",
                 hasPrecipitate: true,
             };
         },
         blind() {
             return {
-                observation: "White precipitate forms. Soluble in dilute hydrochloric acid with effervescence.",
-                precipitate: "White precipitate, soluble in dilute HCl (with effervescence)",
+                observation: "Kết tủa trắng hình thành. Tan trong axit hydrochloric loãng với sủi bọt.",
+                precipitate: "Kết tủa trắng, tan trong HCl loãng (với sủi bọt)",
             };
         },
     },
 
-    // ── NaOH cation tests ──────────────────────────────────────────────────────
+    // ── Test cation NaOH ──────────────────────────────────────────────────────
     {
         id: "qualitative/naoh-cuso4",
         requires: ["NaOH", "CuSO4"],
         produce() {
             return {
-                observation: "Pale blue precipitate of copper(II) hydroxide Cu(OH)₂ forms. Insoluble in excess NaOH.",
+                observation: "Kết tủa xanh nhạt của copper(II) hydroxide Cu(OH)₂ hình thành. Không tan trong NaOH dư.",
                 newColor: "#b8d4e8",
-                precipitate: "Cu(OH)₂(s) – pale blue ppt, insoluble in excess NaOH",
+                precipitate: "Cu(OH)₂(s) – kết tủa xanh nhạt, không tan trong NaOH dư",
                 hasPrecipitate: true,
             };
         },
         blind() {
             return {
-                observation: "Pale blue precipitate forms. Insoluble in excess NaOH.",
-                precipitate: "Pale blue precipitate, insoluble in excess NaOH",
+                observation: "Kết tủa xanh nhạt hình thành. Không tan trong NaOH dư.",
+                precipitate: "Kết tủa xanh nhạt, không tan trong NaOH dư",
             };
         },
     },
@@ -996,26 +996,26 @@ export const REACTION_RULES = [
         requires: ["NaOH", "FeSO4"],
         produce() {
             return {
-                observation: "Dirty green/dark green precipitate of iron(II) hydroxide Fe(OH)₂ forms. Insoluble in excess NaOH. Darkens to rusty red-brown on standing (air oxidation: Fe(OH)₂ → Fe(OH)₃).",
+                observation: "Kết tủa xanh bẩn/xanh tối của iron(II) hydroxide Fe(OH)₂ hình thành. Không tan trong NaOH dư. Tối thành gỉ đỏ nâu khi đứng yên (oxy hóa không khí: Fe(OH)₂ → Fe(OH)₃).",
                 newColor: "#6a8a5a",
-                precipitate: "Fe(OH)₂(s) – dirty green ppt (→ rust-brown on standing in air)",
+                precipitate: "Fe(OH)₂(s) – kết tủa xanh bẩn (→ gỉ nâu khi đứng yên trong không khí)",
                 hasPrecipitate: true,
-                colorChange: "pale green → dirty green ppt (→ rust-brown on air exposure)",
+                colorChange: "xanh nhạt → kết tủa xanh bẩn (→ gỉ nâu khi tiếp xúc không khí)",
             };
         },
         blind() {
             return {
-                observation: "Dirty green/dark green precipitate forms. Insoluble in excess NaOH. Darkens to rusty red-brown on standing in air.",
-                precipitate: "Dirty green precipitate (→ rust-brown on standing in air)",
-                colorChange: "pale green → dirty green precipitate",
+                observation: "Kết tủa xanh bẩn/xanh tối hình thành. Không tan trong NaOH dư. Tối thành gỉ đỏ nâu khi đứng yên trong không khí.",
+                precipitate: "Kết tủa xanh bẩn (→ gỉ nâu khi đứng yên trong không khí)",
+                colorChange: "xanh nhạt → kết tủa xanh bẩn",
             };
         },
     },
-    // ── Acid-base indicator endpoint rules ────────────────────────────────────
-    // MUST precede naoh-neutralise (first match wins).
-    // Fire whenever the indicator is in the vessel alongside any acid or base.
-    // The produce() function calculates the current acid/base balance and returns
-    // the correct colour + observation at each 1 cm³ addition step.
+    // ── Quy tắc điểm cuối chỉ thị axit-bazơ ────────────────────────────────────
+    // PHẢI đứng trước naoh-neutralise (trận đầu thắng).
+    // Kích hoạt bất cứ khi nào chỉ thị ở trong bình cùng với bất kỳ axit hoặc bazơ nào.
+    // Hàm produce() tính toán cân bằng axit/bazơ hiện tại và trả về
+    // màu đúng + quan sát ở mỗi bước thêm 1 cm³.
     {
         id: "titration/phenolphthalein",
         matches: (chemicals) =>
@@ -1027,65 +1027,65 @@ export const REACTION_RULES = [
             const { acidMmol, baseMmol, excess } = _titrationBalance(vessel);
             const contents = vessel.contents || [];
             const hasCarbonate = contents.some(c => c.chemical === "Na2CO3");
-            const co2Note = hasCarbonate ? " (CO₂ effervescence may be observed as HCl reacts with Na₂CO₃)" : "";
+            const co2Note = hasCarbonate ? " (Sủi bọt CO₂ có thể quan sát khi HCl phản ứng với Na₂CO₃)" : "";
 
-            // Only indicator + acid, no base yet
+            // Chỉ chỉ thị + axit, chưa có bazơ
             if (baseMmol === 0 && acidMmol > 0) {
                 return {
-                    observation: `Phenolphthalein indicator added. Solution is COLOURLESS in acidic conditions (pH < 8.2).${co2Note} Add alkali from burette to begin titration.`,
+                    observation: `Chỉ thị phenolphthalein thêm. Dung dịch KHÔNG MÀU trong điều kiện axit (pH < 8.2).${co2Note} Thêm kiềm từ burette để bắt đầu chuẩn độ.`,
                     newColor: "#fff0f8",
-                    colorChange: "colourless (acidic, pH < 8.2)",
+                    colorChange: "không màu (axit, pH < 8.2)",
                 };
             }
-            // Only indicator + base, no acid yet
+            // Chỉ chỉ thị + bazơ, chưa có axit
             if (acidMmol === 0 && baseMmol > 0) {
                 return {
-                    observation: "Phenolphthalein indicator in alkaline solution: permanent PINK. No acid present. Add acid to begin titration.",
+                    observation: "Chỉ thị phenolphthalein trong dung dịch kiềm: hồng vĩnh viễn. Không có axit. Thêm axit để bắt đầu chuẩn độ.",
                     newColor: "#ffb0d0",
-                    colorChange: "pink (alkaline, pH > 8.2)",
+                    colorChange: "hồng (kiềm, pH > 8.2)",
                 };
             }
-            // Both acid and base present — calculate balance
+            // Cả axit và bazơ đều có — tính toán cân bằng
             if (excess < -2.0) {
                 return {
-                    observation: `Acid in large excess (acid: ${acidMmol.toFixed(1)} mmol, base: ${baseMmol.toFixed(1)} mmol). Phenolphthalein COLOURLESS. Continue adding alkali from burette.${co2Note}`,
+                    observation: `Axit dư lớn (axit: ${acidMmol.toFixed(1)} mmol, bazơ: ${baseMmol.toFixed(1)} mmol). Phenolphthalein KHÔNG MÀU. Tiếp tục thêm kiềm từ burette.${co2Note}`,
                     newColor: "#fff0f8",
-                    colorChange: "colourless (still acidic)",
+                    colorChange: "không màu (vẫn axit)",
                 };
             }
             if (excess < 0) {
                 return {
-                    observation: `⚠️ NEAR ENDPOINT — acid excess only ${Math.abs(excess).toFixed(1)} mmol. Faint pink appears then fades on swirling. Add alkali DROPWISE now.${co2Note}`,
+                    observation: `⚠️ GẦN ĐIỂM CUỐI — axit dư chỉ ${Math.abs(excess).toFixed(1)} mmol. Hồng nhạt xuất hiện sau đó nhạt khi khuấy. Thêm kiềm GIỌT GIỌT ngay bây giờ.${co2Note}`,
                     newColor: "#ffe0f0",
-                    colorChange: "colourless → faint pink that fades (add dropwise!)",
+                    colorChange: "không màu → hồng nhạt nhạt (thêm giọt giọt!)",
                 };
             }
             if (excess <= 1.0) {
                 return {
-                    observation: `✓ ENDPOINT REACHED — pale permanent PINK. Base excess only ${excess.toFixed(1)} mmol (≈ half-drop equivalence). Record burette reading now.`,
+                    observation: `✓ ĐẠT ĐIỂM CUỐI — hồng nhạt vĩnh viễn. Bazơ dư chỉ ${excess.toFixed(1)} mmol (≈ nửa giọt tương đương). Ghi lần đọc burette ngay bây giờ.`,
                     newColor: "#ffb0d0",
-                    colorChange: "colourless → permanent pale pink ✓ ENDPOINT",
+                    colorChange: "không màu → hồng nhạt vĩnh viễn ✓ ĐIỂM CUỐI",
                 };
             }
             return {
-                observation: `Over-titrated — ${excess.toFixed(1)} mmol excess alkali. Phenolphthalein DEEP PINK/MAGENTA. Endpoint was already passed. Repeat titration.`,
+                observation: `Chuẩn độ quá mức — ${excess.toFixed(1)} mmol kiềm dư. Phenolphthalein HỒNG SÂU/MAGENTA. Điểm cuối đã qua. Lặp lại chuẩn độ.`,
                 newColor: "#e060a0",
-                colorChange: "deep pink/magenta (over-titrated — excess alkali)",
+                colorChange: "hồng sâu/magenta (chuẩn độ quá mức — kiềm dư)",
             };
         },
         blind(vessel) {
             const { acidMmol, baseMmol, excess } = _titrationBalance(vessel);
             if (baseMmol === 0 && acidMmol > 0)
-                return { observation: "Indicator added. Solution colourless. Add alkali from burette." };
+                return { observation: "Chỉ thị thêm. Dung dịch không màu. Thêm kiềm từ burette." };
             if (acidMmol === 0 && baseMmol > 0)
-                return { observation: "Indicator in alkaline solution: permanent pink. No acid present." };
+                return { observation: "Chỉ thị trong dung dịch kiềm: hồng vĩnh viễn. Không có axit." };
             if (excess < -2.0)
-                return { observation: "Colourless. Still acidic. Continue adding alkali." };
+                return { observation: "Không màu. Vẫn axit. Tiếp tục thêm kiềm." };
             if (excess < 0)
-                return { observation: "⚠️ Faint pink appears then fades. NEAR ENDPOINT — add dropwise." };
+                return { observation: "⚠️ Hồng nhạt xuất hiện sau đó nhạt. GẦN ĐIỂM CUỐI — thêm giọt giọt." };
             if (excess <= 1.0)
-                return { observation: "✓ Pale permanent PINK — ENDPOINT reached. Record burette reading." };
-            return { observation: "Deep pink/magenta — over-titrated. Repeat with fresh solution." };
+                return { observation: "✓ Hồng nhạt vĩnh viễn — ĐẠT ĐIỂM CUỐI. Ghi lần đọc burette." };
+            return { observation: "Hồng sâu/magenta — chuẩn độ quá mức. Lặp lại với dung dịch mới." };
         },
     },
     {
@@ -1099,69 +1099,69 @@ export const REACTION_RULES = [
             const { acidMmol, baseMmol, excess } = _titrationBalance(vessel);
             const contents = vessel.contents || [];
             const hasCarbonate = contents.some(c => c.chemical === "Na2CO3");
-            const co2Note = hasCarbonate ? " CO₂ effervescence occurs as HCl reacts with Na₂CO₃ — this is normal." : "";
+            const co2Note = hasCarbonate ? " Sủi bọt CO₂ xảy ra khi HCl phản ứng với Na₂CO₃ — điều này bình thường." : "";
 
             if (baseMmol === 0 && acidMmol > 0) {
                 return {
-                    observation: `Methyl orange indicator added. Solution is RED in acidic conditions (pH < 3.1).${co2Note} Add alkali from burette to begin titration. Endpoint colour = ORANGE (not yellow).`,
+                    observation: `Chỉ thị methyl orange thêm. Dung dịch ĐỎ trong điều kiện axit (pH < 3.1).${co2Note} Thêm kiềm từ burette để bắt đầu chuẩn độ. Màu điểm cuối = CAM (không phải vàng).`,
                     newColor: "#cc2200",
-                    colorChange: "red (strongly acidic, pH < 3.1)",
+                    colorChange: "đỏ (axit mạnh, pH < 3.1)",
                 };
             }
             if (acidMmol === 0 && baseMmol > 0) {
                 return {
-                    observation: "Methyl orange in alkaline solution: YELLOW (pH > 4.4). Add acid to begin titration.",
+                    observation: "Methyl orange trong dung dịch kiềm: VÀNG (pH > 4.4). Thêm axit để bắt đầu chuẩn độ.",
                     newColor: "#ddaa00",
-                    colorChange: "yellow (alkaline, pH > 4.4)",
+                    colorChange: "vàng (kiềm, pH > 4.4)",
                 };
             }
             if (excess < -2.0) {
                 return {
-                    observation: `Acid in large excess (acid: ${acidMmol.toFixed(1)} mmol, base: ${baseMmol.toFixed(1)} mmol). Methyl orange RED. Continue adding alkali.${co2Note}`,
+                    observation: `Axit dư lớn (axit: ${acidMmol.toFixed(1)} mmol, bazơ: ${baseMmol.toFixed(1)} mmol). Methyl orange ĐỎ. Tiếp tục thêm kiềm.${co2Note}`,
                     newColor: "#cc2200",
-                    colorChange: "red (strongly acidic)",
+                    colorChange: "đỏ (axit mạnh)",
                 };
             }
             if (excess < 0) {
                 return {
-                    observation: `⚠️ NEAR ENDPOINT — turning from RED to ORANGE. Acid excess only ${Math.abs(excess).toFixed(1)} mmol. Add alkali DROPWISE. Endpoint is ORANGE (permanent), not yellow.${co2Note}`,
+                    observation: `⚠️ GẦN ĐIỂM CUỐI — chuyển từ ĐỎ sang CAM. Axit dư chỉ ${Math.abs(excess).toFixed(1)} mmol. Thêm kiềm GIỌT GIỌT. Điểm cuối là CAM (vĩnh viễn), không phải vàng.${co2Note}`,
                     newColor: "#dd6600",
-                    colorChange: "red → orange (near endpoint — add dropwise!)",
+                    colorChange: "đỏ → cam (gần điểm cuối — thêm giọt giọt!)",
                 };
             }
             if (excess <= 1.0) {
                 return {
-                    observation: `✓ ENDPOINT REACHED — solution is ORANGE (pH ≈ 4.0). Base excess ${excess.toFixed(1)} mmol. Record burette reading. Note: methyl orange endpoint for strong acid/Na₂CO₃ titrations.`,
+                    observation: `✓ ĐẠT ĐIỂM CUỐI — dung dịch là CAM (pH ≈ 4.0). Bazơ dư ${excess.toFixed(1)} mmol. Ghi lần đọc burette. Lưu ý: điểm cuối methyl orange cho chuẩn độ axit mạnh/Na₂CO₃.`,
                     newColor: "#cc6600",
-                    colorChange: "red → orange ✓ ENDPOINT (pH ≈ 4.0)",
+                    colorChange: "đỏ → cam ✓ ĐIỂM CUỐI (pH ≈ 4.0)",
                 };
             }
             return {
-                observation: `Over-titrated — ${excess.toFixed(1)} mmol excess alkali. Methyl orange YELLOW (pH > 4.4). Endpoint was at orange. Repeat titration.`,
+                observation: `Chuẩn độ quá mức — ${excess.toFixed(1)} mmol kiềm dư. Methyl orange VÀNG (pH > 4.4). Điểm cuối ở cam. Lặp lại chuẩn độ.`,
                 newColor: "#ddaa00",
-                colorChange: "orange → yellow (over-titrated)",
+                colorChange: "cam → vàng (chuẩn độ quá mức)",
             };
         },
         blind(vessel) {
             const { acidMmol, baseMmol, excess } = _titrationBalance(vessel);
             if (baseMmol === 0 && acidMmol > 0)
-                return { observation: "Red (strongly acidic). Add alkali from burette. Endpoint colour = orange." };
+                return { observation: "Đỏ (axit mạnh). Thêm kiềm từ burette. Màu điểm cuối = cam." };
             if (acidMmol === 0 && baseMmol > 0)
-                return { observation: "Yellow (alkaline). Add acid to begin titration." };
+                return { observation: "Vàng (kiềm). Thêm axit để bắt đầu chuẩn độ." };
             if (excess < -2.0)
-                return { observation: "Red. Still strongly acidic. Continue adding alkali." };
+                return { observation: "Đỏ. Vẫn axit mạnh. Tiếp tục thêm kiềm." };
             if (excess < 0)
-                return { observation: "⚠️ Turning orange. NEAR ENDPOINT — add dropwise now." };
+                return { observation: "⚠️ Chuyển cam. GẦN ĐIỂM CUỐI — thêm giọt giọt ngay bây giờ." };
             if (excess <= 1.0)
-                return { observation: "✓ ORANGE — ENDPOINT reached. Record burette reading." };
-            return { observation: "Yellow — over-titrated (too much alkali). Repeat titration." };
+                return { observation: "✓ CAM — ĐẠT ĐIỂM CUỐI. Ghi lần đọc burette." };
+            return { observation: "Vàng — chuẩn độ quá mức (kiềm quá nhiều). Lặp lại chuẩn độ." };
         },
     },
 
-    // ── Bromophenol blue indicator ─────────────────────────────────────────────
-    // For MHCO₃ + H₂SO₄ titrations (2021-style). Yellow < pH 3; green at pH 3–4.5;
-    // blue > pH 4.5. Starts blue in alkaline MHCO₃ flask; add acid → green endpoint.
-    // Placed here so it fires before the generic naoh-neutralise and nahco3-acid rules.
+    // ── Chỉ thị bromophenol blue ─────────────────────────────────────────────
+    // Cho chuẩn độ MHCO₃ + H₂SO₄ (kiểu 2021). Vàng < pH 3; xanh ở pH 3–4.5;
+    // lam > pH 4.5. Bắt đầu lam trong bình kiềm MHCO₃; thêm axit → điểm cuối xanh.
+    // Đặt ở đây để kích hoạt trước naoh-neutralise và nahco3-acid rules chung.
     {
         id: "titration/bromophenol-blue",
         matches: (chemicals) =>
@@ -1173,93 +1173,93 @@ export const REACTION_RULES = [
             const { acidMmol, baseMmol, excess } = _titrationBalance(vessel);
             if (baseMmol === 0 && acidMmol > 0) {
                 return {
-                    observation: "Bromophenol blue in acid — YELLOW (pH < 3). Add alkali from burette. Endpoint: yellow → green/blue-green.",
+                    observation: "Bromophenol blue trong axit — VÀNG (pH < 3). Thêm kiềm từ burette. Điểm cuối: vàng → xanh/lam-xanh.",
                     newColor: "#ddaa00",
-                    colorChange: "yellow (acidic, pH < 3)",
+                    colorChange: "vàng (axit, pH < 3)",
                 };
             }
             if (acidMmol === 0 && baseMmol > 0) {
                 return {
-                    observation: "Bromophenol blue in alkaline solution — BLUE (pH > 4.5). Add acid from burette. Endpoint colour: yellow-green or green.",
+                    observation: "Bromophenol blue trong dung dịch kiềm — LAM (pH > 4.5). Thêm axit từ burette. Màu điểm cuối: vàng-xanh hoặc xanh.",
                     newColor: "#4040c0",
-                    colorChange: "blue (alkaline, pH > 4.5)",
+                    colorChange: "lam (kiềm, pH > 4.5)",
                 };
             }
             if (excess < -2.0) {
                 return {
-                    observation: `Acid in large excess (acid: ${acidMmol.toFixed(1)} mmol, base: ${baseMmol.toFixed(1)} mmol). Bromophenol blue YELLOW. Continue adding base.`,
+                    observation: `Axit dư lớn (axit: ${acidMmol.toFixed(1)} mmol, bazơ: ${baseMmol.toFixed(1)} mmol). Bromophenol blue VÀNG. Tiếp tục thêm bazơ.`,
                     newColor: "#ddaa00",
-                    colorChange: "yellow (acid in large excess)",
+                    colorChange: "vàng (axit dư lớn)",
                 };
             }
             if (excess < 0) {
                 return {
-                    observation: `⚠️ NEAR ENDPOINT — YELLOW-GREEN, fading. Base excess: ${Math.abs(excess).toFixed(1)} mmol. Add alkali DROPWISE.`,
+                    observation: `⚠️ GẦN ĐIỂM CUỐI — VÀNG-XANH, nhạt dần. Bazơ dư: ${Math.abs(excess).toFixed(1)} mmol. Thêm kiềm GIỌT GIỌT.`,
                     newColor: "#88aa20",
-                    colorChange: "yellow → yellow-green (near endpoint — add dropwise!)",
+                    colorChange: "vàng → vàng-xanh (gần điểm cuối — thêm giọt giọt!)",
                 };
             }
             if (excess <= 1.0) {
                 return {
-                    observation: `✓ ENDPOINT REACHED — GREEN/BLUE-GREEN (pH ≈ 4.5). Base excess only ${excess.toFixed(1)} mmol. Record burette reading.`,
+                    observation: `✓ ĐẠT ĐIỂM CUỐI — XANH/LAM-XANH (pH ≈ 4.5). Bazơ dư chỉ ${excess.toFixed(1)} mmol. Ghi lần đọc burette.`,
                     newColor: "#3a8a40",
-                    colorChange: "yellow → green ✓ ENDPOINT (pH ≈ 4.5)",
+                    colorChange: "vàng → xanh ✓ ĐIỂM CUỐI (pH ≈ 4.5)",
                 };
             }
             return {
-                observation: `Over-titrated — ${excess.toFixed(1)} mmol excess base. Bromophenol blue BLUE. Endpoint was green. Repeat titration.`,
+                observation: `Chuẩn độ quá mức — ${excess.toFixed(1)} mmol bazơ dư. Bromophenol blue LAM. Điểm cuối ở xanh. Lặp lại chuẩn độ.`,
                 newColor: "#4040c0",
-                colorChange: "green → blue (over-titrated)",
+                colorChange: "xanh → lam (chuẩn độ quá mức)",
             };
         },
         blind(vessel) {
             const { acidMmol, baseMmol, excess } = _titrationBalance(vessel);
             if (baseMmol === 0 && acidMmol > 0)
-                return { observation: "Yellow (acidic). Add alkali from burette. Endpoint: yellow → green." };
+                return { observation: "Vàng (axit). Thêm kiềm từ burette. Điểm cuối: vàng → xanh." };
             if (acidMmol === 0 && baseMmol > 0)
-                return { observation: "Blue (alkaline). Add acid from burette. Endpoint: blue → green." };
+                return { observation: "Lam (kiềm). Thêm axit từ burette. Điểm cuối: lam → xanh." };
             if (excess < -2.0)
-                return { observation: "Yellow. Acid in excess. Continue adding alkali." };
+                return { observation: "Vàng. Axit dư. Tiếp tục thêm kiềm." };
             if (excess < 0)
-                return { observation: "⚠️ Yellow-green. NEAR ENDPOINT — add alkali dropwise." };
+                return { observation: "⚠️ Vàng-xanh. GẦN ĐIỂM CUỐI — thêm kiềm giọt giọt." };
             if (excess <= 1.0)
-                return { observation: "✓ GREEN — ENDPOINT. Record burette reading." };
-            return { observation: "Blue — over-titrated (too much alkali). Repeat titration." };
+                return { observation: "✓ XANH — ĐIỂM CUỐI. Ghi lần đọc burette." };
+            return { observation: "Lam — chuẩn độ quá mức (kiềm quá nhiều). Lặp lại chuẩn độ." };
         },
     },
 
     {
         id: "qualitative/naoh-neutralise",
-        // NaOH + acid → salt + water (neutralisation, no visible change)
+        // NaOH + axit → muối + nước (trung hòa, không thay đổi nhìn thấy)
         matches: (chemicals) =>
             chemicals.includes("NaOH") &&
             (chemicals.includes("HCl") || chemicals.includes("H2SO4")),
         produce() {
             return {
-                observation: "Acid-base neutralisation. No visible change (both solutions colourless). Solution warms slightly — reaction is exothermic. pH approaches 7.",
-                colorChange: "no visible change (neutralisation; slight temperature rise)",
+                observation: "Trung hòa axit-bazơ. Không thay đổi nhìn thấy (cả hai dung dịch không màu). Dung dịch ấm nhẹ — phản ứng tỏa nhiệt. pH tiếp cận 7.",
+                colorChange: "không thay đổi nhìn thấy (trung hòa; tăng nhiệt nhẹ)",
             };
         },
     },
 
-    // ── NH3(aq) cation tests ───────────────────────────────────────────────────
+    // ── Test cation NH3(aq) ───────────────────────────────────────────────────
     {
         id: "qualitative/nh3-cuso4",
         requires: ["NH3_aq", "CuSO4"],
         produce() {
             return {
-                observation: "Pale blue precipitate of Cu(OH)₂ forms initially. Dissolves in excess NH₃(aq) to give a deep royal blue solution of tetraamminecopper(II) [Cu(NH₃)₄]²⁺.",
+                observation: "Kết tủa xanh nhạt của Cu(OH)₂ hình thành ban đầu. Tan trong NH₃(aq) dư cho dung dịch xanh hoàng gia sâu của tetraamminecopper(II) [Cu(NH₃)₄]²⁺.",
                 newColor: "#1a4a9a",
-                precipitate: "Cu(OH)₂ initially (pale blue ppt) → dissolves in excess NH₃",
+                precipitate: "Cu(OH)₂ ban đầu (kết tủa xanh nhạt) → tan trong NH₃ dư",
                 hasPrecipitate: false,
-                colorChange: "blue → pale blue ppt → deep royal blue solution in excess NH₃",
+                colorChange: "xanh → kết tủa xanh nhạt → dung dịch xanh hoàng gia sâu trong NH₃ dư",
             };
         },
         blind() {
             return {
-                observation: "Pale blue precipitate forms initially. Dissolves in excess NH₃(aq) to give a deep royal blue solution.",
-                precipitate: "Pale blue precipitate initially → dissolves in excess NH₃",
-                colorChange: "coloured solution → pale blue ppt → deep royal blue in excess",
+                observation: "Kết tủa xanh nhạt hình thành ban đầu. Tan trong NH₃(aq) dư cho dung dịch xanh hoàng gia sâu.",
+                precipitate: "Kết tủa xanh nhạt ban đầu → tan trong NH₃ dư",
+                colorChange: "dung dịch màu → kết tủa xanh nhạt → xanh hoàng gia sâu trong dư",
             };
         },
     },
@@ -1268,45 +1268,45 @@ export const REACTION_RULES = [
         requires: ["NH3_aq", "FeSO4"],
         produce() {
             return {
-                observation: "Dirty green/dark green precipitate of Fe(OH)₂ forms. Insoluble in excess NH₃ (key distinction from Cu²⁺). Darkens to rust-brown on standing.",
+                observation: "Kết tủa xanh bẩn/xanh tối của Fe(OH)₂ hình thành. Không tan trong NH₃ dư (phân biệt chính với Cu²⁺). Tối thành gỉ nâu khi đứng yên.",
                 newColor: "#6a8a5a",
-                precipitate: "Fe(OH)₂(s) – dirty green ppt, insoluble in excess NH₃",
+                precipitate: "Fe(OH)₂(s) – kết tủa xanh bẩn, không tan trong NH₃ dư",
                 hasPrecipitate: true,
-                colorChange: "pale green → dirty green ppt",
+                colorChange: "xanh nhạt → kết tủa xanh bẩn",
             };
         },
         blind() {
             return {
-                observation: "Dirty green/dark green precipitate forms. Insoluble in excess NH₃. Darkens to rust-brown on standing.",
-                precipitate: "Dirty green precipitate, insoluble in excess NH₃",
-                colorChange: "pale green → dirty green precipitate",
+                observation: "Kết tủa xanh bẩn/xanh tối hình thành. Không tan trong NH₃ dư. Tối thành gỉ nâu khi đứng yên.",
+                precipitate: "Kết tủa xanh bẩn, không tan trong NH₃ dư",
+                colorChange: "xanh nhạt → kết tủa xanh bẩn",
             };
         },
     },
 
-    // ── Aluminium + alkali (amphoteric — MUST precede mg-acid / zn-acid) ────────
+    // ── Nhôm + kiềm (amphoteric — PHẢI đứng trước mg-acid / zn-acid) ────────
     {
         id: "qualitative/al-naoh",
         matches: (chemicals) =>
             chemicals.includes("Al_foil") && chemicals.includes("NaOH"),
         produce() {
             return {
-                observation: "Al dissolves vigorously in NaOH(aq). Steady then vigorous effervescence. H₂ gas evolved — pops with lighted splint. Solution warms. Tetrahydroxoaluminate [Al(OH)₄]⁻ (aluminate) formed in solution. DISTINCTIVE: very few metals dissolve in alkali (Al is amphoteric).",
-                gas: "H₂ – pops with lighted splint",
-                colorChange: "colourless solution (Al dissolves vigorously in NaOH)",
+                observation: "Al tan mạnh trong NaOH(aq). Sủi bọt đều sau đó mạnh. Khí H₂ thoát ra — nổ với que gỗ cháy. Dung dịch ấm. Tetrahydroxoaluminate [Al(OH)₄]⁻ (aluminat) hình thành trong dung dịch. ĐẶC TRƯNG: rất ít kim loại tan trong kiềm (Al là amphoteric).",
+                gas: "H₂ – nổ với que gỗ cháy",
+                colorChange: "dung dịch không màu (Al tan mạnh trong NaOH)",
                 tempChange: 8,
             };
         },
         blind() {
             return {
-                observation: "Metal dissolves vigorously in NaOH(aq). Steady effervescence. Colourless gas evolved — pops with lighted splint. Solution warms. Unusual behaviour: dissolves in alkali.",
-                gas: "Colourless gas; pops with lighted splint",
-                colorChange: "colourless solution (metal dissolves in NaOH)",
+                observation: "Kim loại tan mạnh trong NaOH(aq). Sủi bọt đều. Khí không màu thoát ra — nổ với que gỗ cháy. Dung dịch ấm. Hành vi bất thường: tan trong kiềm.",
+                gas: "Khí không màu; nổ với que gỗ cháy",
+                colorChange: "dung dịch không màu (kim loại tan trong NaOH)",
             };
         },
     },
 
-    // ── Aluminium + acid ──────────────────────────────────────────────────────
+    // ── Nhôm + axit ──────────────────────────────────────────────────────
     {
         id: "qualitative/al-acid",
         matches: (chemicals) =>
@@ -1314,22 +1314,22 @@ export const REACTION_RULES = [
             (chemicals.includes("HCl") || chemicals.includes("H2SO4")),
         produce() {
             return {
-                observation: "Aluminium foil dissolves in acid with steady effervescence. H₂ gas evolved — pops with lighted splint. Solution warms. Colourless Al³⁺ solution (AlCl₃ or Al₂(SO₄)₃) forms. Foil gradually disappears.",
-                gas: "H₂ – pops with lighted splint",
-                colorChange: "colourless (effervescence; Al dissolving)",
+                observation: "Nhôm foil tan trong axit với sủi bọt đều. Khí H₂ thoát ra — nổ với que gỗ cháy. Dung dịch ấm. Dung dịch Al³⁺ không màu (AlCl₃ hoặc Al₂(SO₄)₃) hình thành. Foil dần biến mất.",
+                gas: "H₂ – nổ với que gỗ cháy",
+                colorChange: "không màu (sủi bọt; Al tan)",
                 tempChange: 10,
             };
         },
         blind() {
             return {
-                observation: "Metal dissolves in acid with steady effervescence. Colourless gas evolved — pops with lighted splint. Solution warms. Metal gradually disappears.",
-                gas: "Colourless gas; pops with lighted splint",
-                colorChange: "colourless (effervescence; metal dissolving)",
+                observation: "Kim loại tan trong axit với sủi bọt đều. Khí không màu thoát ra — nổ với que gỗ cháy. Dung dịch ấm. Kim loại dần biến mất.",
+                gas: "Khí không màu; nổ với que gỗ cháy",
+                colorChange: "không màu (sủi bọt; kim loại tan)",
             };
         },
     },
 
-    // ── Aluminium + CuSO4 (displacement) ─────────────────────────────────────
+    // ── Nhôm + CuSO4 (thay thế) ─────────────────────────────────────
     {
         id: "energetics/al-cuso4",
         matches: (chemicals) =>
@@ -1337,27 +1337,27 @@ export const REACTION_RULES = [
         produce() {
             const deltaT = 12;
             return {
-                observation: `Blue CuSO₄ solution slowly decolourises. Red/brown copper metal deposits on aluminium foil surface. Al displaces Cu (Al higher in reactivity series). Temperature rises ~${deltaT}°C. Reaction eventually slows as Cu coating inhibits further contact.`,
+                observation: `Dung dịch CuSO₄ xanh chậm mất màu. Kim loại đồng đỏ/nâu lắng đọng trên bề mặt nhôm foil. Al thay thế Cu (Al cao hơn trong dãy hoạt động). Nhiệt độ tăng ~${deltaT}°C. Phản ứng cuối cùng chậm lại khi lớp Cu ngăn cản tiếp xúc thêm.`,
                 newColor: "#d4b896",
-                precipitate: "Cu(s) – red/brown metallic coating on Al",
+                precipitate: "Cu(s) – lớp kim loại đỏ/nâu trên Al",
                 hasPrecipitate: true,
                 tempChange: deltaT,
-                colorChange: "blue → colourless + red-brown Cu deposits on Al",
+                colorChange: "xanh → không màu + lắng đọng Cu đỏ-nâu trên Al",
             };
         },
         blind() {
             return {
-                observation: "Blue solution slowly fades. Red/brown solid deposits on the metal surface. Temperature rises. Reaction slows as solid coating forms on the metal.",
-                precipitate: "Red/brown metallic solid on surface",
-                colorChange: "blue → colourless + red-brown deposits on metal",
+                observation: "Dung dịch xanh chậm nhạt. Chất rắn đỏ/nâu lắng đọng trên bề mặt kim loại. Nhiệt độ tăng. Phản ứng chậm lại khi lớp rắn hình thành trên kim loại.",
+                precipitate: "Chất rắn kim loại đỏ/nâu trên bề mặt",
+                colorChange: "xanh → không màu + lắng đọng đỏ-nâu trên kim loại",
             };
         },
     },
 
-    // ── Mg + Fe³⁺ acidic solution (fe3_aq) ────────────────────────────────────
-    // fe3_aq is acidic (H⁺ from Fe³⁺ hydrolysis) and Fe³⁺ itself is an oxidant.
-    // Mg + 2H⁺ → Mg²⁺ + H₂(g) AND Mg + 2Fe³⁺ → Mg²⁺ + 2Fe²⁺
-    // MUST precede qualitative/mg-acid so this fires when fe3_aq is present.
+    // ── Mg + dung dịch Fe³⁺ axit (fe3_aq) ────────────────────────────────────
+    // fe3_aq là axit (H⁺ từ thủy phân Fe³⁺) và Fe³⁺ là chất oxy hóa.
+    // Mg + 2H⁺ → Mg²⁺ + H₂(g) VÀ Mg + 2Fe³⁺ → Mg²⁺ + 2Fe²⁺
+    // PHẢI đứng trước qualitative/mg-acid để kích hoạt khi fe3_aq có mặt.
     {
         id: "qualitative/mg-fe3",
         matches: (chemicals) =>
@@ -1365,22 +1365,22 @@ export const REACTION_RULES = [
             chemicals.includes("fe3_aq"),
         produce() {
             return {
-                observation: "Effervescence observed — hydrogen gas (H₂) evolved; pops with lighted splint. Mg reacts with H⁺ present in the acidic iron(III) solution: Mg(s) + 2H⁺(aq) → Mg²⁺(aq) + H₂(g). Fe³⁺ also oxidises Mg: Mg + 2Fe³⁺ → Mg²⁺ + 2Fe²⁺. Solution colour changes from orange-rust to pale green/yellow (Fe³⁺ → Fe²⁺) as Mg dissolves.",
-                gas: "H₂ – pops with lighted splint",
+                observation: "Quan sát sủi bọt — khí hydro (H₂) thoát ra; nổ với que gỗ cháy. Mg phản ứng với H⁺ có mặt trong dung dịch sắt(III) axit: Mg(s) + 2H⁺(aq) → Mg²⁺(aq) + H₂(g). Fe³⁺ cũng oxy hóa Mg: Mg + 2Fe³⁺ → Mg²⁺ + 2Fe²⁺. Màu dung dịch thay đổi từ cam-gỉ sang xanh nhạt/vàng (Fe³⁺ → Fe²⁺) khi Mg tan.",
+                gas: "H₂ – nổ với que gỗ cháy",
                 newColor: "#8ab86a",
-                colorChange: "orange-rust → pale green/yellow (Fe²⁺; Mg dissolves)",
+                colorChange: "cam-gỉ → xanh nhạt/vàng (Fe²⁺; Mg tan)",
             };
         },
         blind() {
             return {
-                observation: "Effervescence observed — colourless gas evolved; pops with lighted splint. Solid dissolves. Solution colour changes to paler shade. Confirms H⁺ and/or oxidising cation present.",
-                gas: "Colourless gas; pops with lighted splint",
-                colorChange: "coloured solution → paler; solid dissolves",
+                observation: "Quan sát sủi bọt — khí không màu thoát ra; nổ với que gỗ cháy. Chất rắn tan. Màu dung dịch thay đổi sang bóng nhạt hơn. Xác nhận H⁺ và/hoặc cation oxy hóa có mặt.",
+                gas: "Khí không màu; nổ với que gỗ cháy",
+                colorChange: "dung dịch màu → nhạt hơn; chất rắn tan",
             };
         },
     },
 
-    // ── Mg + acid (OR-logic on both sides) ────────────────────────────────────
+    // ── Mg + axit (HOẶC-logic ở cả hai bên) ────────────────────────────────────
     {
         id: "qualitative/mg-acid",
         matches: (chemicals) =>
@@ -1388,21 +1388,21 @@ export const REACTION_RULES = [
             (chemicals.includes("HCl") || chemicals.includes("H2SO4")),
         produce() {
             return {
-                observation: "Vigorous effervescence. Mg dissolves rapidly. Hydrogen gas evolved — pops with lighted splint (H₂). Solution warms noticeably.",
-                gas: "H₂ – pops with lighted splint",
-                colorChange: "colourless (vigorous effervescence)",
+                observation: "Sủi bọt mạnh. Mg tan nhanh. Khí hydro thoát ra — nổ với que gỗ cháy (H₂). Dung dịch ấm đáng kể.",
+                gas: "H₂ – nổ với que gỗ cháy",
+                colorChange: "không màu (sủi bọt mạnh)",
             };
         },
         blind() {
             return {
-                observation: "Vigorous effervescence. Solid dissolves rapidly. Colourless gas evolved — pops with lighted splint. Solution warms noticeably.",
-                gas: "Colourless gas; pops with lighted splint",
-                colorChange: "colourless (vigorous effervescence)",
+                observation: "Sủi bọt mạnh. Chất rắn tan nhanh. Khí không màu thoát ra — nổ với que gỗ cháy. Dung dịch ấm đáng kể.",
+                gas: "Khí không màu; nổ với que gỗ cháy",
+                colorChange: "không màu (sủi bọt mạnh)",
             };
         },
     },
 
-    // ── Zn + NaOH (amphoteric — MUST precede zn-acid) ────────────────────────
+    // ── Zn + NaOH (amphoteric — PHẢI đứng trước zn-acid) ────────────────────────
     {
         id: "qualitative/zn-naoh",
         matches: (chemicals) =>
@@ -1410,22 +1410,22 @@ export const REACTION_RULES = [
             chemicals.includes("NaOH"),
         produce() {
             return {
-                observation: "Zinc dissolves in NaOH(aq) — amphoteric behaviour. Effervescence; H₂ gas evolved (pops with lighted splint). Colourless tetrahydroxozincate [Zn(OH)₄]²⁻ (zincate) forms. Reaction is less vigorous than Al + NaOH. Zn_powder reacts faster (larger surface area). DISTINCTIVE: Zn and Al both dissolve in NaOH; Mg does not.",
-                gas: "H₂ – pops with lighted splint",
-                colorChange: "colourless (Zn dissolves; effervescence)",
+                observation: "Kẽm tan trong NaOH(aq) — hành vi amphoteric. Sủi bọt; khí H₂ thoát ra (nổ với que gỗ cháy). Tetrahydroxozincat không màu [Zn(OH)₄]²⁻ (zincat) hình thành. Phản ứng ít mạnh hơn Al + NaOH. Zn_powder phản ứng nhanh hơn (diện tích bề mặt lớn hơn). ĐẶC TRƯNG: Zn và Al đều tan trong NaOH; Mg thì không.",
+                gas: "H₂ – nổ với que gỗ cháy",
+                colorChange: "không màu (Zn tan; sủi bọt)",
                 tempChange: 5,
             };
         },
         blind() {
             return {
-                observation: "Metal dissolves in NaOH(aq). Effervescence; colourless gas evolved (pops with lighted splint). Reaction occurs slowly; powder form reacts faster. Amphoteric behaviour.",
-                gas: "Colourless gas; pops with lighted splint",
-                colorChange: "colourless (metal dissolves in NaOH; effervescence)",
+                observation: "Kim loại tan trong NaOH(aq). Sủi bọt; khí không màu thoát ra (nổ với que gỗ cháy). Phản ứng xảy ra chậm; dạng bột phản ứng nhanh hơn. Hành vi amphoteric.",
+                gas: "Khí không màu; nổ với que gỗ cháy",
+                colorChange: "không màu (kim loại tan trong NaOH; sủi bọt)",
             };
         },
     },
 
-    // ── Zn + acid ─────────────────────────────────────────────────────────────
+    // ── Zn + axit ─────────────────────────────────────────────────────────────
     {
         id: "qualitative/zn-acid",
         matches: (chemicals) =>
@@ -1433,16 +1433,16 @@ export const REACTION_RULES = [
             (chemicals.includes("HCl") || chemicals.includes("H2SO4")),
         produce() {
             return {
-                observation: "Zinc dissolves with steady effervescence. Hydrogen gas evolved — pops with lighted splint (H₂). Zn_powder reacts faster (greater surface area). Solution warms.",
-                gas: "H₂ – pops with lighted splint",
-                colorChange: "colourless (effervescence; Zn dissolving)",
+                observation: "Kẽm tan với sủi bọt đều. Khí hydro thoát ra — nổ với que gỗ cháy (H₂). Zn_powder phản ứng nhanh hơn (diện tích bề mặt lớn hơn). Dung dịch ấm.",
+                gas: "H₂ – nổ với que gỗ cháy",
+                colorChange: "không màu (sủi bọt; Zn tan)",
             };
         },
         blind() {
             return {
-                observation: "Solid dissolves with steady effervescence. Colourless gas evolved — pops with lighted splint. Solution warms.",
-                gas: "Colourless gas; pops with lighted splint",
-                colorChange: "colourless (effervescence)",
+                observation: "Chất rắn tan với sủi bọt đều. Khí không màu thoát ra — nổ với que gỗ cháy. Dung dịch ấm.",
+                gas: "Khí không màu; nổ với que gỗ cháy",
+                colorChange: "không màu (sủi bọt)",
             };
         },
     },
@@ -1453,18 +1453,18 @@ export const REACTION_RULES = [
         requires: ["Na2CO3", "CuSO4"],
         produce() {
             return {
-                observation: "Blue-green precipitate of basic copper carbonate (Cu₂(OH)₂CO₃) forms. Blue Cu²⁺ solution fades as copper is precipitated.",
+                observation: "Kết tủa xanh lục của basic copper carbonate (Cu₂(OH)₂CO₃) hình thành. Dung dịch Cu²⁺ xanh nhạt khi đồng được kết tủa.",
                 newColor: "#4a9a7a",
-                precipitate: "Cu₂(OH)₂CO₃(s) – blue-green ppt",
+                precipitate: "Cu₂(OH)₂CO₃(s) – kết tủa xanh lục",
                 hasPrecipitate: true,
-                colorChange: "blue → blue-green precipitate",
+                colorChange: "xanh → kết tủa xanh lục",
             };
         },
         blind() {
             return {
-                observation: "Blue-green precipitate forms. Coloured solution fades as solid precipitates.",
-                precipitate: "Blue-green precipitate",
-                colorChange: "coloured solution → blue-green precipitate",
+                observation: "Kết tủa xanh lục hình thành. Dung dịch màu nhạt khi chất rắn kết tủa.",
+                precipitate: "Kết tủa xanh lục",
+                colorChange: "dung dịch màu → kết tủa xanh lục",
             };
         },
     },
@@ -1473,18 +1473,18 @@ export const REACTION_RULES = [
         requires: ["Na2CO3", "FeSO4"],
         produce() {
             return {
-                observation: "Pale green/white precipitate of iron(II) carbonate (FeCO₃) forms. Slight effervescence may be visible.",
+                observation: "Kết tủa xanh nhạt/trắng của iron(II) carbonate (FeCO₃) hình thành. Có thể thấy sủi bọt nhẹ.",
                 newColor: "#c8d8b8",
-                precipitate: "FeCO₃(s) – pale green/white ppt",
+                precipitate: "FeCO₃(s) – kết tủa xanh nhạt/trắng",
                 hasPrecipitate: true,
-                colorChange: "pale green solution → pale green precipitate",
+                colorChange: "dung dịch xanh nhạt → kết tủa xanh nhạt",
             };
         },
         blind() {
             return {
-                observation: "Pale green/white precipitate forms. Slight effervescence may be visible.",
-                precipitate: "Pale green/white precipitate",
-                colorChange: "pale green solution → pale green precipitate",
+                observation: "Kết tủa xanh nhạt/trắng hình thành. Có thể thấy sủi bọt nhẹ.",
+                precipitate: "Kết tủa xanh nhạt/trắng",
+                colorChange: "dung dịch xanh nhạt → kết tủa xanh nhạt",
             };
         },
     },
@@ -1493,29 +1493,29 @@ export const REACTION_RULES = [
         requires: ["limewater", "Na2CO3"],
         produce() {
             return {
-                observation: "Limewater turns milky white. Calcium carbonate (CaCO₃) precipitates. Positive test for CO₃²⁻ / CO₂.",
+                observation: "Nước vôi chuyển sữa trắng. Calcium carbonate (CaCO₃) kết tủa. Test dương tính cho CO₃²⁻ / CO₂.",
                 newColor: "#f0f0f0",
-                precipitate: "CaCO₃(s) – white milky ppt",
+                precipitate: "CaCO₃(s) – kết tủa sữa trắng",
                 hasPrecipitate: true,
-                colorChange: "clear → milky white (positive carbonate/CO₂ test)",
+                colorChange: "trong → sữa trắng (test carbonate/CO₂ dương tính)",
             };
         },
         blind() {
             return {
-                observation: "Limewater turns milky white. White precipitate forms.",
-                precipitate: "White milky precipitate",
-                colorChange: "clear → milky white",
+                observation: "Dung dịch chuyển thành sữa trắng. Test dương tính cho carbonat hoặc CO₂.",
+                precipitate: "Kết tủa sữa trắng",
+                colorChange: "trong → sữa trắng",
             };
         },
     },
 
-    // ── Iodine / titration ────────────────────────────────────────────────────
+    // ── Iod / chuẩn độ ────────────────────────────────────────────────────
     {
         id: "titration/starch-iodine",
-        // Fires whenever starch is present AND I₂ has been (or can be) generated:
-        // – FA3_oxidiser (iodate/IO₃⁻ source)
-        // – KI or NH4I + any oxidant that liberates I₂
-        // – I2_solution directly
+        // Kích hoạt bất cứ khi nào tinh bột có mặt VÀ I₂ đã được (hoặc có thể được) tạo ra:
+        // – FA3_oxidiser (nguồn iodat/IO₃⁻)
+        // – KI hoặc NH4I + bất kỳ chất oxy hóa nào giải phóng I₂
+        // – I2_solution trực tiếp
         matches: (chemicals) =>
             chemicals.includes("starch") && (
                 chemicals.includes("FA3_oxidiser") ||
@@ -1530,15 +1530,15 @@ export const REACTION_RULES = [
             ),
         produce() {
             return {
-                observation: "Dark blue-black colour appears — starch-iodine complex formed. Confirms I₂ present in solution.",
+                observation: "Màu xanh đen tối xuất hiện — phức tinh bột-iod hình thành. Xác nhận I₂ có mặt trong dung dịch.",
                 newColor: "#1a1a4a",
-                colorChange: "colourless/yellow-brown → deep blue-black (starch-iodine complex)",
+                colorChange: "không màu/vàng nâu → xanh đen sâu (phức tinh bột-iod)",
             };
         },
         blind() {
             return {
-                observation: "Dark blue-black colour appears on adding starch.",
-                colorChange: "colourless/yellow-brown → deep blue-black",
+                observation: "Màu xanh đen tối xuất hiện khi thêm tinh bột.",
+                colorChange: "không màu/vàng nâu → xanh đen sâu",
             };
         },
     },
@@ -1547,34 +1547,34 @@ export const REACTION_RULES = [
         requires: ["H2O2", "FA3_oxidiser"],
         produce() {
             return {
-                observation: "Effervescence. Gas relights glowing splint (O₂). FA3 oxidises H₂O₂, or H₂O₂ reduces FA3 depending on concentrations.",
-                gas: "O₂ – relights glowing splint",
+                observation: "Sủi bọt. Khí thắp sáng que gỗ cháy (O₂). FA3 oxy hóa H₂O₂, hoặc H₂O₂ khử FA3 tùy thuộc nồng độ.",
+                gas: "O₂ – thắp sáng que gỗ cháy",
             };
         },
     },
 
-    // ── KNO3 thermal decomposition ────────────────────────────────────────────
+    // ── Phân hủy nhiệt KNO3 ────────────────────────────────────────────
     {
         id: "thermal/kno3-heat",
         requires: ["KNO3"],
         actionFilter: "heat",
         produce() {
             return {
-                observation: "KNO₃ melts to a colourless liquid on heating (~334°C). On strong heating: decomposes to potassium nitrite (KNO₂) and oxygen (O₂). 2KNO₃ → 2KNO₂ + O₂. Glowing splint relit by evolved O₂. Molten KNO₃ is a powerful oxidiser. Group 1 nitrates decompose to nitrite + O₂ (unlike Group 2 nitrates which go to oxide + NO₂ + O₂).",
-                gas: "O₂ – relights glowing splint",
-                colorChange: "white crystalline solid → colourless melt → white KNO₂ residue",
+                observation: "KNO₃ nóng chảy thành chất lỏng không màu khi đun (~334°C). Khi đun mạnh: phân hủy thành kali nitrit (KNO₂) và oxy (O₂). 2KNO₃ → 2KNO₂ + O₂. Que gỗ cháy thắp sáng lại bởi O₂ thoát ra. KNO₃ nóng chảy là chất oxy hóa mạnh. Nitrat nhóm 1 phân hủy thành nitrit + O₂ (khác với nitrat nhóm 2 đi đến oxit + NO₂ + O₂).",
+                gas: "O₂ – thắp sáng que gỗ cháy",
+                colorChange: "chất rắn tinh thể trắng → nóng chảy không màu → cặn KNO₂ trắng",
             };
         },
         blind() {
             return {
-                observation: "Solid melts to colourless liquid on heating. On stronger heating: colourless gas evolved that relights glowing splint.",
-                gas: "Colourless gas; relights glowing splint",
-                colorChange: "white solid → colourless melt",
+                observation: "Chất rắn nóng chảy thành chất lỏng không màu khi đun. Khi đun mạnh hơn: khí không màu thoát ra thắp sáng que gỗ cháy.",
+                gas: "Khí không màu; thắp sáng que gỗ cháy",
+                colorChange: "chất rắn trắng → nóng chảy không màu",
             };
         },
     },
 
-    // ── Thermal ───────────────────────────────────────────────────────────────
+    // ── Nhiệt ───────────────────────────────────────────────────────────────
     {
         id: "thermal/potassium-alum-heat",
         requires: ["potassium_alum_hydrated"],
@@ -1584,50 +1584,50 @@ export const REACTION_RULES = [
             const mass = contents.find(c => c.chemical === "potassium_alum_hydrated")?.mass || 5;
             const residueMass = (mass * 258.2 / 474.4).toFixed(2);
             return {
-                observation: `White crystalline solid loses water on heating. Sizzling and bubbling as water escapes. After strong heating: white powdery anhydrous residue (~${residueMass}g). Mass loss = ${(mass - parseFloat(residueMass)).toFixed(2)}g (= water of crystallisation).`,
-                colorChange: "white crystals → white powder (anhydrous)",
+                observation: `Chất rắn tinh thể trắng mất nước khi đun. Sizzling và bubbling khi nước thoát ra. Sau khi đun mạnh: cặn bột trắng khan (~${residueMass}g). Mất khối lượng = ${(mass - parseFloat(residueMass)).toFixed(2)}g (= nước kết tinh).`,
+                colorChange: "tinh thể trắng → bột trắng (khan)",
             };
         },
     },
 
-    // ── NH4Cl solid — sublimation on heating ──────────────────────────────────
+    // ── NH4Cl rắn — thăng hoa khi đun ──────────────────────────────────
     {
         id: "qualitative/nh4cl-solid-heat",
         requires: ["NH4Cl_solid"],
         actionFilter: "heat",
         produce() {
             return {
-                observation: "NH₄Cl sublimes completely — no liquid residue. White smoke (mixture of NH₃ + HCl vapours) fills the tube. White crystalline rings form near the cooler upper part of the tube. Damp red litmus near tube mouth turns blue (NH₃); damp blue litmus further up turns red (HCl). NH₄Cl(s) ⇌ NH₃(g) + HCl(g). Confirms ammonium salt by sublimation. Dissolve the white ring back in water → re-forms NH₄Cl. NH₄⁺ confirmed: no fixed residue, sublimation is diagnostic.",
-                gas: "NH₃ + HCl (white smoke; sublimation)",
-                colorChange: "white solid → white smoke + white ring of crystals near top of tube; no residue",
+                observation: "NH₄Cl thăng hoa hoàn toàn — không có cặn lỏng. Khói trắng (hỗn hợp NH₃ + HCl hơi) lấp đầy ống. Vòng tinh thể trắng hình thành gần phần trên lạnh hơn của ống. Giấy quỳ đỏ ẩm gần miệng ống chuyển xanh (NH₃); giấy quỳ xanh ẩm xa hơn chuyển đỏ (HCl). NH₄Cl(s) ⇌ NH₃(g) + HCl(g). Xác nhận muối amoni bằng thăng hoa. Hòa tan vòng trắng trở lại trong nước → tái tạo NH₄Cl. NH₄⁺ xác nhận: không có cặn cố định, thăng hoa là chẩn đoán.",
+                gas: "NH₃ + HCl (khói trắng; thăng hoa)",
+                colorChange: "chất rắn trắng → khói trắng + vòng tinh thể trắng gần đầu ống; không cặn",
             };
         },
         blind() {
             return {
-                observation: "Solid sublimes on heating — white smoke fills tube. White crystalline ring forms in cooler part. Pungent smell. Damp litmus at tube mouth turns blue (NH₃); damp litmus further up turns red (HCl). No liquid or coloured residue. Sublimation is diagnostic for NH₄Cl.",
-                gas: "White smoke (two pungent gases); sublimation",
-                colorChange: "white solid → white smoke + white ring of crystals; no residue",
+                observation: "Chất rắn thăng hoa khi đun — khói trắng lấp đầy ống. Vòng tinh thể trắng hình thành ở phần lạnh hơn. Mùi hăng. Giấy quỳ đỏ ẩm ở miệng ống chuyển xanh (NH₃); giấy quỳ xanh ẩm xa hơn chuyển đỏ (HCl). Không có cặn lỏng hoặc màu. Thăng hoa là chẩn đoán cho NH₄Cl.",
+                gas: "Khói trắng (hai khí hăng); thăng hoa",
+                colorChange: "chất rắn trắng → khói trắng + vòng tinh thể trắng; không cặn",
             };
         },
     },
 
-    // ── NH4I cation/anion tests ────────────────────────────────────────────────
+    // ── Test cation/anion NH4I ────────────────────────────────────────────────
     {
         id: "qualitative/nh4i-naoh-heat",
         requires: ["NH4I", "NaOH"],
         actionFilter: "heat",
         produce() {
             return {
-                observation: "On warming with NaOH: pungent ammonia gas (NH₃) evolved — damp red litmus paper held in vapour turns blue. No precipitate. NH₄⁺ + OH⁻ → NH₃(g) + H₂O. Confirms NH₄⁺. Cold NaOH gives no precipitate (I⁻ not precipitated by NaOH).",
-                gas: "NH₃ – pungent; turns damp red litmus blue (on warming)",
-                colorChange: "no visible change in solution (NH₃ gas evolved on warming)",
+                observation: "Khi ấm với NaOH: khí amoni hăng (NH₃) thoát ra — giấy quỳ đỏ ẩm cầm trong hơi chuyển xanh. Không kết tủa. NH₄⁺ + OH⁻ → NH₃(g) + H₂O. Xác nhận NH₄⁺. NaOH lạnh không cho kết tủa (I⁻ không bị kết tủa bởi NaOH).",
+                gas: "NH₃ – hăng; chuyển giấy quỳ đỏ ẩm xanh (khi ấm)",
+                colorChange: "không thay đổi nhìn thấy trong dung dịch (khí NH₃ thoát ra khi ấm)",
             };
         },
         blind() {
             return {
-                observation: "On warming: pungent smell. Damp red litmus paper turns blue. No visible change to solution.",
-                gas: "Pungent gas; turns damp red litmus blue",
-                colorChange: "no visible change (pungent gas on warming)",
+                observation: "Khi ấm: mùi hăng. Giấy quỳ đỏ ẩm chuyển xanh. Không thay đổi nhìn thấy dung dịch.",
+                gas: "Khí hăng; chuyển giấy quỳ đỏ ẩm xanh",
+                colorChange: "không thay đổi nhìn thấy (khí hăng khi ấm)",
             };
         },
     },
@@ -1636,14 +1636,14 @@ export const REACTION_RULES = [
         requires: ["NH4I", "NaOH"],
         produce() {
             return {
-                observation: "No precipitate at room temperature — I⁻ is NOT precipitated by NaOH. On warming: pungent ammonia evolved — turns damp red litmus blue (NH₄⁺ confirmed). No colour change in solution. Contrast: Fe³⁺ gives rust-brown ppt; Cu²⁺ gives pale blue ppt.",
-                colorChange: "no visible change (no ppt; NH₃ gas on warming)",
+                observation: "Không kết tủa ở nhiệt độ phòng — I⁻ KHÔNG bị kết tủa bởi NaOH. Khi ấm: amoni hăng thoát ra — chuyển giấy quỳ đỏ ẩm xanh (NH₄⁺ xác nhận). Không thay đổi màu dung dịch. Đối chiếu: Fe³⁺ cho kết tủa nâu gỉ; Cu²⁺ cho kết tủa xanh nhạt.",
+                colorChange: "không thay đổi nhìn thấy (không kết tủa; khí NH₃ khi ấm)",
             };
         },
         blind() {
             return {
-                observation: "No precipitate at room temperature. On warming, pungent gas evolved — turns damp red litmus blue. No colour change to solution.",
-                colorChange: "no visible change (pungent gas on warming)",
+                observation: "Không kết tủa ở nhiệt độ phòng. Khi ấm, khí hăng thoát ra — chuyển giấy quỳ đỏ ẩm xanh. Không thay đổi màu dung dịch.",
+                colorChange: "không thay đổi nhìn thấy (khí hăng khi ấm)",
             };
         },
     },
@@ -1654,20 +1654,20 @@ export const REACTION_RULES = [
             (chemicals.includes("HCl") || chemicals.includes("H2SO4")),
         produce() {
             return {
-                observation: "No visible reaction — no precipitate, no gas, no colour change. NH₄I is stable in dilute acid. I⁻ is not oxidised by dilute H₂SO₄ or HCl (concentrated H₂SO₄ would oxidise I⁻ → I₂). NH₄⁺ is not displaced as NH₃ by acid.",
-                colorChange: "no visible change (NH₄I stable in dilute acid)",
+                observation: "Không phản ứng nhìn thấy — không kết tủa, không khí, không thay đổi màu. NH₄I ổn định trong axit loãng. I⁻ không bị oxy hóa bởi H₂SO₄ hoặc HCl loãng (H₂SO₄ cô đặc sẽ oxy hóa I⁻ → I₂). NH₄⁺ không bị thay thế như NH₃ bởi axit.",
+                colorChange: "không thay đổi nhìn thấy (NH₄I ổn định trong axit loãng)",
             };
         },
         blind() {
             return {
-                observation: "No visible change. No precipitate, no gas evolved. Confirms no easily reducible/oxidisable groups reactive under these conditions.",
-                colorChange: "no visible change",
+                observation: "Không thay đổi nhìn thấy. Không kết tủa, không khí thoát ra. Xác nhận không có nhóm dễ khử/oxy hóa phản ứng dưới điều kiện này.",
+                colorChange: "không thay đổi nhìn thấy",
             };
         },
     },
 
-    // ── CuCO₃ reactions ────────────────────────────────────────────────────────
-    // MUST precede qualitative/acid-carbonate (which requires Na2CO3 specifically).
+    // ── Phản ứng CuCO₃ ────────────────────────────────────────────────────────
+    // PHẢI đứng trước qualitative/acid-carbonate (yêu cầu Na2CO3 cụ thể).
     {
         id: "qualitative/cuco3-acid",
         matches: (chemicals) =>
@@ -1675,17 +1675,17 @@ export const REACTION_RULES = [
             (chemicals.includes("HCl") || chemicals.includes("H2SO4")),
         produce() {
             return {
-                observation: "Green CuCO₃ solid dissolves in acid with vigorous effervescence. CO₂ evolved — turns limewater milky. Blue/turquoise CuCl₂ (with HCl) or pale blue CuSO₄ (with H₂SO₄) solution forms. CuCO₃(s) + 2HCl(aq) → CuCl₂(aq) + H₂O(l) + CO₂(g). Test solution with NaOH → pale blue Cu(OH)₂ ppt (confirms Cu²⁺); with NH₃ (excess) → deep blue [Cu(NH₃)₄]²⁺.",
+                observation: "Chất rắn CuCO₃ xanh tan trong axit với sủi bọt mạnh. CO₂ thoát ra — chuyển nước vôi thành sữa. Dung dịch CuCl₂ xanh/xanh ngọc (với HCl) hoặc CuSO₄ xanh nhạt (với H₂SO₄) hình thành. CuCO₃(s) + 2HCl(aq) → CuCl₂(aq) + H₂O(l) + CO₂(g). Test dung dịch với NaOH → kết tủa Cu(OH)₂ xanh nhạt (xác nhận Cu²⁺); với NH₃ (dư) → [Cu(NH₃)₄]²⁺ xanh sâu.",
                 newColor: "#2a88c0",
-                gas: "CO₂ – turns limewater milky",
-                colorChange: "green solid dissolves → blue/turquoise solution + CO₂ effervescence",
+                gas: "CO₂ – chuyển nước vôi thành sữa",
+                colorChange: "chất rắn xanh tan → dung dịch xanh/xanh ngọc + sủi bọt CO₂",
             };
         },
         blind() {
             return {
-                observation: "Coloured solid dissolves in acid with vigorous effervescence. Colourless gas evolved — turns limewater milky. Coloured (blue/turquoise) solution forms.",
-                gas: "Colourless gas; turns limewater milky",
-                colorChange: "coloured solid → blue/turquoise solution + effervescence",
+                observation: "Chất rắn màu tan trong axit với sủi bọt mạnh. Khí không màu thoát ra — chuyển nước vôi thành sữa. Dung dịch màu (xanh/xanh ngọc) hình thành.",
+                gas: "Khí không màu; chuyển nước vôi thành sữa",
+                colorChange: "chất rắn màu → dung dịch xanh/xanh ngọc + sủi bọt",
             };
         },
     },
@@ -1695,22 +1695,22 @@ export const REACTION_RULES = [
         actionFilter: "heat",
         produce() {
             return {
-                observation: "Green CuCO₃ powder turns black on heating. Black CuO residue remains. Water vapour condenses on cooler parts of tube. CO₂ evolved — turns limewater milky. CuCO₃(s) → CuO(s) + CO₂(g). Confirms CO₃²⁻ (limewater test) and Cu²⁺ (green → black CuO). Black CuO dissolves in dilute HCl → blue solution (Cu²⁺).",
-                gas: "CO₂ – turns limewater milky",
-                colorChange: "green solid → black solid (CuO) + CO₂ + water condensation",
+                observation: "Bột CuCO₃ xanh chuyển đen khi đun. Cặn CuO đen còn lại. Hơi nước ngưng tụ ở phần lạnh hơn của ống. CO₂ thoát ra — chuyển nước vôi thành sữa. CuCO₃(s) → CuO(s) + CO₂(g). Xác nhận CO₃²⁻ (test nước vôi) và Cu²⁺ (xanh → CuO đen). CuO đen tan trong HCl loãng → dung dịch xanh (Cu²⁺).",
+                gas: "CO₂ – chuyển nước vôi thành sữa",
+                colorChange: "chất rắn xanh → chất rắn đen (CuO) + CO₂ + ngưng tụ nước",
             };
         },
         blind() {
             return {
-                observation: "Solid changes colour on heating. Water condensation visible on cooler part of tube. Colourless gas evolved — turns limewater milky. Coloured solid residue remains.",
-                gas: "Colourless gas; turns limewater milky",
-                colorChange: "coloured solid changes colour on heating; water condensation",
+                observation: "Chất rắn thay đổi màu khi đun. Ngưng tụ nước nhìn thấy ở phần lạnh hơn của ống. Khí không màu thoát ra — chuyển nước vôi thành sữa. Cặn chất rắn màu còn lại.",
+                gas: "Khí không màu; chuyển nước vôi thành sữa",
+                colorChange: "chất rắn màu thay đổi màu khi đun; ngưng tụ nước",
             };
         },
     },
 
-    // ── Na₂S₂O₃ + FeCl₃ → decolourisation ────────────────────────────────────
-    // MUST precede qualitative/fecl3-naoh and qualitative/fecl3-nh3.
+    // ── Na₂S₂O₃ + FeCl₃ → mất màu ────────────────────────────────────
+    // PHẢI đứng trước qualitative/fecl3-naoh và qualitative/fecl3-nh3.
     {
         id: "qualitative/na2s2o3-fecl3",
         matches: (chemicals) =>
@@ -1718,39 +1718,39 @@ export const REACTION_RULES = [
             (chemicals.includes("FeCl3") || chemicals.includes("fe3_aq")),
         produce() {
             return {
-                observation: "Orange-brown FeCl₃ solution decolourises immediately to colourless/very pale. S₂O₃²⁻ reduces Fe³⁺ to Fe²⁺: 2Fe³⁺ + S₂O₃²⁻ → 2Fe²⁺ + S₄O₆²⁻ (tetrathionate). Distinctive: thiosulfate decolourises FeCl₃; sulfate (SO₄²⁻) does NOT — key test to distinguish S₂O₃²⁻ from SO₄²⁻.",
+                observation: "Dung dịch FeCl₃ cam-nâu mất màu ngay lập tức thành không màu/rất nhạt. S₂O₃²⁻ khử Fe³⁺ thành Fe²⁺: 2Fe³⁺ + S₂O₃²⁻ → 2Fe²⁺ + S₄O₆²⁻ (tetrathionat). Đặc trưng: thiosulfat mất màu FeCl₃; sulfat (SO₄²⁻) KHÔNG — test chính để phân biệt S₂O₃²⁻ với SO₄²⁻.",
                 newColor: "#f0f0f0",
-                colorChange: "orange-brown (FeCl₃) → colourless (Fe³⁺ reduced to Fe²⁺ by S₂O₃²⁻)",
+                colorChange: "cam-nâu (FeCl₃) → không màu (Fe³⁺ khử thành Fe²⁺ bởi S₂O₃²⁻)",
             };
         },
         blind() {
             return {
-                observation: "Orange-brown solution decolourises/turns colourless on adding the reagent. Confirms a reducing anion (S₂O₃²⁻). Contrast: SO₄²⁻ gives no change with FeCl₃.",
-                colorChange: "orange-brown → colourless (decolourisation confirms reducing anion)",
+                observation: "Dung dịch cam-nâu mất màu/chuyển không màu khi thêm thuốc thử. Xác nhận anion khử (S₂O₃²⁻). Đối chiếu: SO₄²⁻ không thay đổi với FeCl₃.",
+                colorChange: "cam-nâu → không màu (mất màu xác nhận anion khử)",
             };
         },
     },
 
-    // ── AlNH4SO4_aq (alum) cation tests ──────────────────────────────────────
+    // ── Test cation AlNH4SO4_aq (alum) ──────────────────────────────────────
     {
         id: "qualitative/alnh4so4-naoh",
         requires: ["AlNH4SO4_aq", "NaOH"],
         produce() {
             return {
-                observation: "White gelatinous precipitate of Al(OH)₃ forms immediately. Al³⁺ + 3OH⁻ → Al(OH)₃(s). Dissolves in excess NaOH → colourless [Al(OH)₄]⁻ (aluminate; amphoteric). On warming: pungent NH₃ evolved — turns damp red litmus blue. NH₄⁺ + OH⁻ → NH₃ + H₂O. Confirms Al³⁺ (white ppt soluble in excess NaOH) and NH₄⁺ (NH₃ on warming).",
+                observation: "Kết tủa gelatin trắng của Al(OH)₃ hình thành ngay lập tức. Al³⁺ + 3OH⁻ → Al(OH)₃(s). Tan trong NaOH dư → [Al(OH)₄]⁻ không màu (aluminat; amphoteric). Khi ấm: NH₃ hăng thoát ra — chuyển giấy quỳ đỏ ẩm xanh. NH₄⁺ + OH⁻ → NH₃ + H₂O. Xác nhận Al³⁺ (kết tủa trắng tan trong NaOH dư) và NH₄⁺ (NH₃ khi ấm).",
                 newColor: "#f0f0f5",
-                precipitate: "Al(OH)₃(s) – white gelatinous ppt, soluble in excess NaOH",
+                precipitate: "Al(OH)₃(s) – kết tủa gelatin trắng, tan trong NaOH dư",
                 hasPrecipitate: true,
-                gas: "NH₃ – pungent (on warming); turns damp red litmus blue",
-                colorChange: "colourless → white gelatinous ppt → colourless [Al(OH)₄]⁻ in excess",
+                gas: "NH₃ – hăng (khi ấm); chuyển giấy quỳ đỏ ẩm xanh",
+                colorChange: "không màu → kết tủa gelatin trắng → không màu [Al(OH)₄]⁻ trong dư",
             };
         },
         blind() {
             return {
-                observation: "White gelatinous precipitate forms. Dissolves in excess NaOH. On warming: pungent gas evolved — turns damp red litmus blue. Confirms amphoteric cation (Al³⁺) and NH₄⁺.",
-                precipitate: "White gelatinous precipitate; soluble in excess NaOH",
-                gas: "Pungent gas on warming; turns damp red litmus blue",
-                colorChange: "colourless → white ppt → colourless (excess NaOH); NH₃ on warming",
+                observation: "Kết tủa gelatin trắng hình thành. Tan trong NaOH dư. Khi ấm: khí hăng thoát ra — chuyển giấy quỳ đỏ ẩm xanh. Xác nhận cation amphoteric (Al³⁺) và NH₄⁺.",
+                precipitate: "Kết tủa gelatin trắng; tan trong NaOH dư",
+                gas: "Khí hăng khi ấm; chuyển giấy quỳ đỏ ẩm xanh",
+                colorChange: "không màu → kết tủa trắng → không màu (NaOH dư); NH₃ khi ấm",
             };
         },
     },
@@ -1759,18 +1759,18 @@ export const REACTION_RULES = [
         requires: ["AlNH4SO4_aq", "NH3_aq"],
         produce() {
             return {
-                observation: "White gelatinous precipitate of Al(OH)₃ forms. Al³⁺ + 3NH₃ + 3H₂O → Al(OH)₃(s) + 3NH₄⁺. Insoluble in excess NH₃(aq) — key distinction from Cu²⁺ (which gives deep blue [Cu(NH₃)₄]²⁺ complex in excess NH₃). Confirms Al³⁺.",
+                observation: "Kết tủa gelatin trắng của Al(OH)₃ hình thành. Al³⁺ + 3NH₃ + 3H₂O → Al(OH)₃(s) + 3NH₄⁺. Không tan trong NH₃(aq) dư — phân biệt chính với Cu²⁺ (cho phức [Cu(NH₃)₄]²⁺ xanh sâu trong NH₃ dư). Xác nhận Al³⁺.",
                 newColor: "#f0f0f5",
-                precipitate: "Al(OH)₃(s) – white gelatinous ppt, insoluble in excess NH₃",
+                precipitate: "Al(OH)₃(s) – kết tủa gelatin trắng, không tan trong NH₃ dư",
                 hasPrecipitate: true,
-                colorChange: "colourless → white gelatinous precipitate (insoluble in excess NH₃)",
+                colorChange: "không màu → kết tủa gelatin trắng (không tan trong NH₃ dư)",
             };
         },
         blind() {
             return {
-                observation: "White gelatinous precipitate forms. Insoluble in excess NH₃. Distinct from Cu²⁺ (which gives deep blue in excess NH₃).",
-                precipitate: "White gelatinous precipitate; insoluble in excess NH₃",
-                colorChange: "colourless → white gelatinous precipitate",
+                observation: "Kết tủa gelatin trắng hình thành. Không tan trong NH₃ dư. Phân biệt với Cu²⁺ (cho xanh sâu trong NH₃ dư).",
+                precipitate: "Kết tủa gelatin trắng; không tan trong NH₃ dư",
+                colorChange: "không màu → kết tủa gelatin trắng",
             };
         },
     },
@@ -1779,15 +1779,15 @@ export const REACTION_RULES = [
         requires: ["AlNH4SO4_aq", "FeCl3"],
         produce() {
             return {
-                observation: "No significant reaction — orange-brown FeCl₃ colour unchanged. Alum (SO₄²⁻, Al³⁺, NH₄⁺) contains no reducing agent; none of these ions reduce Fe³⁺. Contrast: Na₂S₂O₃ immediately decolourises FeCl₃. This negative result helps identify SO₄²⁻ vs S₂O₃²⁻.",
+                observation: "Không phản ứng đáng kể — màu FeCl₃ cam-nâu không thay đổi. Alum (SO₄²⁻, Al³⁺, NH₄⁺) không chứa chất khử; không ion nào khử Fe³⁺. Đối chiếu: Na₂S₂O₃ mất màu FeCl₃ ngay lập tức. Kết quả âm này giúp xác định SO₄²⁻ vs S₂O₃²⁻.",
                 newColor: "#c46008",
-                colorChange: "orange-brown — no change (SO₄²⁻ does not react with Fe³⁺)",
+                colorChange: "cam-nâu — không thay đổi (SO₄²⁻ không phản ứng với Fe³⁺)",
             };
         },
         blind() {
             return {
-                observation: "No significant change in colour. Confirms absence of reducing anion (S₂O₃²⁻ would decolourise FeCl₃; SO₄²⁻ does not).",
-                colorChange: "no significant change",
+                observation: "Không thay đổi đáng kể màu. Xác nhận không có anion khử (S₂O₃²⁻ sẽ mất màu FeCl₃; SO₄²⁻ không).",
+                colorChange: "không thay đổi đáng kể",
             };
         },
     },
@@ -1800,37 +1800,37 @@ export const REACTION_RULES = [
             !chemicals.includes("H2O2") && !chemicals.includes("oxalic_acid"),
         produce() {
             return {
-                observation: "No reaction — KMnO₄ remains purple. SO₄²⁻ cannot reduce MnO₄⁻. Expected negative result: alum contains only SO₄²⁻, Al³⁺, NH₄⁺ — none are reducing agents. Contrast: S₂O₃²⁻, SO₃²⁻, Fe²⁺, and H₂O₂ all decolourise KMnO₄. This confirms anion is SO₄²⁻ (not SO₃²⁻ or S₂O₃²⁻).",
+                observation: "Không phản ứng — KMnO₄ vẫn tím. SO₄²⁻ không thể khử MnO₄⁻. Kết quả âm mong đợi: alum chỉ chứa SO₄²⁻, Al³⁺, NH₄⁺ — không có chất khử. Đối chiếu: S₂O₃²⁻, SO₃²⁻, Fe²⁺, và H₂O₂ đều mất màu KMnO₄. Điều này xác nhận anion là SO₄²⁻ (không phải SO₃²⁻ hoặc S₂O₃²⁻).",
                 newColor: "#9b10c8",
-                colorChange: "purple (no change — SO₄²⁻ is not a reducing agent)",
+                colorChange: "tím (không thay đổi — SO₄²⁻ không phải chất khử)",
             };
         },
         blind() {
             return {
-                observation: "Purple colour remains — no decolourisation. Confirms absence of reducing agent (S₂O₃²⁻ or SO₃²⁻ would decolourise KMnO₄).",
-                colorChange: "purple (no change)",
+                observation: "Màu tím vẫn còn — không mất màu. Xác nhận không có chất khử (S₂O₃²⁻ hoặc SO₃²⁻ sẽ mất màu KMnO₄).",
+                colorChange: "tím (không thay đổi)",
             };
         },
     },
 
-    // ── Cr³⁺ cation tests (Cr_aq) ─────────────────────────────────────────────
+    // ── Test cation Cr³⁺ (Cr_aq) ─────────────────────────────────────────────
     {
         id: "qualitative/cr3-naoh",
         requires: ["Cr_aq", "NaOH"],
         produce() {
             return {
-                observation: "Grey-green precipitate of Cr(OH)₃ forms immediately. Cr³⁺ + 3OH⁻ → Cr(OH)₃(s). Dissolves in excess NaOH → dark green [Cr(OH)₄]⁻ or [Cr(OH)₆]³⁻ solution (amphoteric). No NH₃ on warming. Distinguishes Cr³⁺ from Fe³⁺ (rust-brown ppt insoluble in excess NaOH) and Al³⁺ (white ppt soluble in excess NaOH → colourless).",
+                observation: "Kết tủa Cr(OH)₃ xám-xanh hình thành ngay lập tức. Cr³⁺ + 3OH⁻ → Cr(OH)₃(s). Tan trong NaOH dư → dung dịch xanh tối [Cr(OH)₄]⁻ hoặc [Cr(OH)₆]³⁻ (amphoteric). Không NH₃ khi ấm. Phân biệt Cr³⁺ với Fe³⁺ (kết tủa nâu gỉ không tan trong NaOH dư) và Al³⁺ (kết tủa trắng tan trong NaOH dư → không màu).",
                 newColor: "#3a6a3a",
-                precipitate: "Cr(OH)₃(s) – grey-green ppt, soluble in excess NaOH → dark green",
+                precipitate: "Cr(OH)₃(s) – kết tủa xám-xanh, tan trong NaOH dư → xanh tối",
                 hasPrecipitate: true,
-                colorChange: "green → grey-green ppt → dark green solution in excess NaOH",
+                colorChange: "xanh → kết tủa xám-xanh → dung dịch xanh tối trong NaOH dư",
             };
         },
         blind() {
             return {
-                observation: "Grey-green precipitate forms. Dissolves in excess NaOH giving dark green solution. No NH₃ on warming. Amphoteric behaviour.",
-                precipitate: "Grey-green precipitate; soluble in excess NaOH (dark green solution)",
-                colorChange: "grey-green ppt → dark green (excess NaOH)",
+                observation: "Kết tủa xám-xanh hình thành. Tan trong NaOH dư cho dung dịch xanh tối. Không NH₃ khi ấm. Hành vi amphoteric.",
+                precipitate: "Kết tủa xám-xanh; tan trong NaOH dư (dung dịch xanh tối)",
+                colorChange: "kết tủa xám-xanh → xanh tối (NaOH dư)",
             };
         },
     },
@@ -1839,40 +1839,40 @@ export const REACTION_RULES = [
         requires: ["Cr_aq", "NH3_aq"],
         produce() {
             return {
-                observation: "Grey-green precipitate of Cr(OH)₃ forms. Insoluble in excess NH₃(aq) — distinguishes Cr³⁺ from Cu²⁺ (deep blue complex with excess NH₃). Confirms Cr³⁺. Cr(OH)₃ is a gelatinous grey-green solid.",
+                observation: "Kết tủa Cr(OH)₃ xám-xanh hình thành. Không tan trong NH₃(aq) dư — phân biệt Cr³⁺ với Cu²⁺ (phức xanh sâu với NH₃ dư). Xác nhận Cr³⁺. Cr(OH)₃ là chất rắn gelatin xám-xanh.",
                 newColor: "#4a7a4a",
-                precipitate: "Cr(OH)₃(s) – grey-green ppt, insoluble in excess NH₃",
+                precipitate: "Cr(OH)₃(s) – kết tủa xám-xanh, không tan trong NH₃ dư",
                 hasPrecipitate: true,
-                colorChange: "green solution → grey-green precipitate (insoluble in excess NH₃)",
+                colorChange: "dung dịch xanh → kết tủa xám-xanh (không tan trong NH₃ dư)",
             };
         },
         blind() {
             return {
-                observation: "Grey-green precipitate forms. Insoluble in excess NH₃(aq).",
-                precipitate: "Grey-green precipitate; insoluble in excess NH₃",
-                colorChange: "grey-green precipitate forms",
+                observation: "Kết tủa xám-xanh hình thành. Không tan trong NH₃(aq) dư.",
+                precipitate: "Kết tủa xám-xanh; không tan trong NH₃ dư",
+                colorChange: "kết tủa xám-xanh hình thành",
             };
         },
     },
 
-    // ── Mn²⁺ cation tests (MnSO4) ─────────────────────────────────────────────
+    // ── Test cation Mn²⁺ (MnSO4) ─────────────────────────────────────────────
     {
         id: "qualitative/mn2-naoh",
         requires: ["MnSO4", "NaOH"],
         produce() {
             return {
-                observation: "Off-white/flesh-coloured precipitate of Mn(OH)₂ forms immediately. Insoluble in excess NaOH. Mn²⁺ + 2OH⁻ → Mn(OH)₂(s). Turns pale brown then dark brown on standing in air — Mn(OH)₂ oxidised to MnO₂·xH₂O by atmospheric O₂. Colour change is diagnostic: off-white → brown on air exposure.",
+                observation: "Kết tủa Mn(OH)₂ trắng đục/màu thịt hình thành ngay lập tức. Không tan trong NaOH dư. Mn²⁺ + 2OH⁻ → Mn(OH)₂(s). Chuyển thành nâu nhạt rồi nâu tối khi đứng yên trong không khí — Mn(OH)₂ bị oxy hóa thành MnO₂·xH₂O bởi O₂ khí quyển. Thay đổi màu là chẩn đoán: trắng đục → nâu khi tiếp xúc không khí.",
                 newColor: "#c8a878",
-                precipitate: "Mn(OH)₂(s) – off-white/cream ppt → brown MnO₂ on standing in air",
+                precipitate: "Mn(OH)₂(s) – kết tủa trắng đục/màu thịt → nâu MnO₂ khi đứng trong không khí",
                 hasPrecipitate: true,
-                colorChange: "pale pink → off-white ppt → brown (air oxidation of Mn(OH)₂ → MnO₂)",
+                colorChange: "hồng nhạt → kết tủa trắng đục → nâu (oxy hóa không khí của Mn(OH)₂ → MnO₂)",
             };
         },
         blind() {
             return {
-                observation: "Off-white/cream precipitate forms immediately. Insoluble in excess NaOH. Rapidly turns brown on standing in air (oxidation by atmospheric O₂).",
-                precipitate: "Off-white precipitate → brown on standing; insoluble in excess NaOH",
-                colorChange: "off-white ppt → brown (air oxidation)",
+                observation: "Kết tủa trắng đục/màu thịt hình thành ngay lập tức. Không tan trong NaOH dư. Nhanh chóng chuyển nâu khi đứng trong không khí (oxy hóa bởi O₂ khí quyển).",
+                precipitate: "Kết tủa trắng đục → nâu khi đứng; không tan trong NaOH dư",
+                colorChange: "kết tủa trắng đục → nâu (oxy hóa không khí)",
             };
         },
     },
@@ -1881,45 +1881,45 @@ export const REACTION_RULES = [
         requires: ["MnSO4", "NH3_aq"],
         produce() {
             return {
-                observation: "Off-white/cream precipitate of Mn(OH)₂ forms. Insoluble in excess NH₃(aq). Turns brown on standing in air. Similar to NaOH test — both give off-white ppt insoluble in excess. Confirms Mn²⁺.",
+                observation: "Kết tủa Mn(OH)₂ trắng đục/màu thịt hình thành. Không tan trong NH₃(aq) dư. Chuyển nâu khi đứng trong không khí. Tương tự test NaOH — cả hai cho kết tủa trắng đục không tan trong dư. Xác nhận Mn²⁺.",
                 newColor: "#c8a878",
-                precipitate: "Mn(OH)₂(s) – off-white ppt → brown on standing; insoluble in excess NH₃",
+                precipitate: "Mn(OH)₂(s) – kết tủa trắng đục → nâu khi đứng; không tan trong NH₃ dư",
                 hasPrecipitate: true,
-                colorChange: "pale pink → off-white ppt → brown (air oxidation)",
+                colorChange: "hồng nhạt → kết tủa trắng đục → nâu (oxy hóa không khí)",
             };
         },
         blind() {
             return {
-                observation: "Off-white/cream precipitate forms. Insoluble in excess NH₃. Turns brown on standing in air.",
-                precipitate: "Off-white precipitate → brown on standing; insoluble in excess NH₃",
-                colorChange: "off-white ppt → brown",
+                observation: "Kết tủa trắng đục/màu thịt hình thành. Không tan trong NH₃ dư. Chuyển nâu khi đứng trong không khí.",
+                precipitate: "Kết tủa trắng đục → nâu khi đứng; không tan trong NH₃ dư",
+                colorChange: "kết tủa trắng đục → nâu",
             };
         },
     },
 
-    // ── Ba²⁺ + NaOH → Ba(OH)₂ precipitate ────────────────────────────────────
+    // ── Ba²⁺ + NaOH → Kết tủa Ba(OH)₂ ────────────────────────────────────
     {
         id: "qualitative/bacl2-naoh",
         requires: ["BaCl2", "NaOH"],
         produce() {
             return {
-                observation: "White precipitate of barium hydroxide Ba(OH)₂ forms. Slightly soluble but precipitates at moderate concentrations. Insoluble in excess NaOH. Ba²⁺ + 2OH⁻ → Ba(OH)₂(s). On warming: no ammonia evolved (confirms absence of NH₄⁺). Distinguishes Ba²⁺: NaOH gives white ppt; contrast Cu²⁺ (pale blue ppt), Fe³⁺ (rust-brown ppt), Al³⁺ (white ppt soluble in excess).",
+                observation: "Kết tủa bari hydroxit trắng Ba(OH)₂ hình thành. Hơi tan nhưng kết tủa ở nồng độ vừa phải. Không tan trong NaOH dư. Ba²⁺ + 2OH⁻ → Ba(OH)₂(s). Khi ấm: không amoni thoát ra (xác nhận không có NH₄⁺). Phân biệt Ba²⁺: NaOH cho kết tủa trắng; đối chiếu Cu²⁺ (kết tủa xanh nhạt), Fe³⁺ (kết tủa nâu gỉ), Al³⁺ (kết tủa trắng tan trong dư).",
                 newColor: "#f0f0ee",
-                precipitate: "Ba(OH)₂(s) – white ppt, slightly soluble; insoluble in excess NaOH",
+                precipitate: "Ba(OH)₂(s) – kết tủa trắng, hơi tan; không tan trong NaOH dư",
                 hasPrecipitate: true,
-                colorChange: "colourless → white precipitate (Ba(OH)₂; insoluble in excess NaOH)",
+                colorChange: "không màu → kết tủa trắng (Ba(OH)₂; không tan trong NaOH dư)",
             };
         },
         blind() {
             return {
-                observation: "White precipitate forms. Insoluble in excess NaOH. No ammonia on warming. Slightly soluble so precipitate may be faint at low concentrations.",
-                precipitate: "White precipitate; insoluble in excess NaOH",
-                colorChange: "colourless → white precipitate",
+                observation: "Kết tủa trắng hình thành. Không tan trong NaOH dư. Không amoni khi ấm. Hơi tan nên kết tủa có thể nhạt ở nồng độ thấp.",
+                precipitate: "Kết tủa trắng; không tan trong NaOH dư",
+                colorChange: "không màu → kết tủa trắng",
             };
         },
     },
 
-    // ── NaHCO₃ reactions ───────────────────────────────────────────────────────
+    // ── Phản ứng NaHCO₃ ───────────────────────────────────────────────────────
     {
         id: "qualitative/nahco3-acid",
         matches: (chemicals) =>
@@ -1927,16 +1927,16 @@ export const REACTION_RULES = [
             (chemicals.includes("HCl") || chemicals.includes("H2SO4")),
         produce() {
             return {
-                observation: "Vigorous effervescence — CO₂ gas evolved immediately. Turns limewater milky. 2MHCO₃(aq) + H₂SO₄(aq) → M₂SO₄(aq) + 2H₂O(l) + 2CO₂(g). Colourless solution remains. Bromophenol blue indicator turns yellow at endpoint (acid in excess).",
-                gas: "CO₂ – turns limewater milky",
-                colorChange: "effervescence (CO₂) on adding acid to bicarbonate",
+                observation: "Sủi bọt mạnh — khí CO₂ thoát ra ngay lập tức. Chuyển nước vôi thành sữa. 2MHCO₃(aq) + H₂SO₄(aq) → M₂SO₄(aq) + 2H₂O(l) + 2CO₂(g). Dung dịch không màu còn lại. Chỉ thị bromophenol blue chuyển vàng ở điểm cuối (axit dư).",
+                gas: "CO₂ – chuyển nước vôi thành sữa",
+                colorChange: "sủi bọt (CO₂) khi thêm axit vào bicarbonat",
             };
         },
         blind() {
             return {
-                observation: "Vigorous effervescence. Colourless gas evolved — turns limewater milky.",
-                gas: "Colourless, odourless gas; turns limewater milky",
-                colorChange: "effervescence",
+                observation: "Sủi bọt mạnh. Khí không màu thoát ra — chuyển nước vôi thành sữa.",
+                gas: "Khí không màu, không mùi; chuyển nước vôi thành sữa",
+                colorChange: "sủi bọt",
             };
         },
     },
@@ -1947,21 +1947,21 @@ export const REACTION_RULES = [
         actionFilter: "heat",
         produce() {
             return {
-                observation: "On strong heating: white Na₂CO₃ residue remains. CO₂ evolved — turns limewater milky. Water vapour condenses on cooler parts. 2NaHCO₃(s) → Na₂CO₃(s) + H₂O(g) + CO₂(g). Mass loss calculated to find Mr of MHCO₃. Residue (Na₂CO₃) tested with dilute HCl → effervescence (CO₂) confirms carbonate. Heating to constant mass gives complete decomposition.",
-                gas: "CO₂ – turns limewater milky (+ water vapour condensation)",
-                colorChange: "white solid → white Na₂CO₃ residue + CO₂ + water condensation",
+                observation: "Khi đun mạnh: cặn Na₂CO₃ trắng còn lại. CO₂ thoát ra — chuyển nước vôi thành sữa. Hơi nước ngưng tụ ở phần lạnh hơn. 2NaHCO₃(s) → Na₂CO₃(s) + H₂O(g) + CO₂(g). Mất khối lượng tính để tìm Mr của MHCO₃. Cặn (Na₂CO₃) test với HCl loãng → sủi bọt (CO₂) xác nhận carbonat. Đun đến khối lượng không đổi cho phân hủy hoàn toàn.",
+                gas: "CO₂ – chuyển nước vôi thành sữa (+ ngưng tụ hơi nước)",
+                colorChange: "chất rắn trắng → cặn Na₂CO₃ trắng + CO₂ + ngưng tụ nước",
             };
         },
         blind() {
             return {
-                observation: "White solid decomposes on heating. White residue remains. CO₂ evolved — turns limewater milky. Water condensation. Residue reacts with dilute acid with effervescence.",
-                gas: "Colourless gas; turns limewater milky",
-                colorChange: "white solid → white residue (thermal decomposition)",
+                observation: "Chất rắn trắng phân hủy khi đun. Cặn trắng còn lại. CO₂ thoát ra — chuyển nước vôi thành sữa. Ngưng tụ nước. Cặn phản ứng với axit loãng với sủi bọt.",
+                gas: "Khí không màu; chuyển nước vôi thành sữa",
+                colorChange: "chất rắn trắng → cặn trắng (phân hủy nhiệt)",
             };
         },
     },
 
-    // ── Basic zinc carbonate reactions ─────────────────────────────────────────
+    // ── Phản ứng carbonat kẽm bazơ ─────────────────────────────────────────
     {
         id: "thermal/basic-zinc-carbonate-heat",
         requires: ["basic_zinc_carbonate"],
@@ -1972,16 +1972,16 @@ export const REACTION_RULES = [
             // ZnCO₃·2Zn(OH)₂·xH₂O → 3ZnO + CO₂ + (x+2)H₂O; Mr ≈ 360 for x=1
             const residueMass = (mass * 244.2 / 360).toFixed(2);
             return {
-                observation: `White/cream solid heated strongly. White ZnO residue (~${residueMass}g). Yellow when hot, white on cooling. CO₂ evolved — turns limewater milky. Water vapour condenses. ZnCO₃·2Zn(OH)₂·xH₂O(s) → 3ZnO(s) + CO₂(g) + (x+2)H₂O(g). Use: n(ZnO) = residue/81.4; n(compound) = n(ZnO)/3; Mr = mass/n(compound). Calculate x from Mr − 324.2)/18.`,
-                gas: "CO₂ – turns limewater milky (+ water vapour)",
-                colorChange: "white/cream solid → white ZnO residue (yellow hot, white cold) + CO₂ + water condensation",
+                observation: `Chất rắn trắng/màu kem đun mạnh. Cặn ZnO trắng (~${residueMass}g). Vàng khi nóng, trắng khi nguội. CO₂ thoát ra — chuyển nước vôi thành sữa. Hơi nước ngưng tụ. ZnCO₃·2Zn(OH)₂·xH₂O(s) → 3ZnO(s) + CO₂(g) + (x+2)H₂O(g). Sử dụng: n(ZnO) = cặn/81.4; n(hợp chất) = n(ZnO)/3; Mr = khối lượng/n(hợp chất). Tính x từ (Mr − 324.2)/18.`,
+                gas: "CO₂ – chuyển nước vôi thành sữa (+ ngưng tụ hơi nước)",
+                colorChange: "chất rắn trắng/màu kem → cặn ZnO trắng (vàng nóng, trắng lạnh) + CO₂ + ngưng tụ nước",
             };
         },
         blind() {
             return {
-                observation: "White/cream solid heated strongly. White residue remains (yellow when hot, white on cooling). Colourless gas evolved — turns limewater milky. Water condensation on cooler parts.",
-                gas: "Colourless gas; turns limewater milky",
-                colorChange: "white solid → white residue (thermal decomposition)",
+                observation: "Chất rắn trắng/màu kem đun mạnh. Cặn trắng còn lại (vàng khi nóng, trắng khi nguội). Khí không màu thoát ra — chuyển nước vôi thành sữa. Ngưng tụ nước ở phần lạnh hơn.",
+                gas: "Khí không màu; chuyển nước vôi thành sữa",
+                colorChange: "chất rắn trắng → cặn trắng (phân hủy nhiệt)",
             };
         },
     },
@@ -1992,35 +1992,35 @@ export const REACTION_RULES = [
             (chemicals.includes("HCl") || chemicals.includes("H2SO4")),
         produce() {
             return {
-                observation: "Basic zinc carbonate dissolves in acid with effervescence. CO₂ evolved — turns limewater milky. Colourless Zn²⁺ solution forms. ZnCO₃·2Zn(OH)₂·xH₂O + 6HCl → 3ZnCl₂ + CO₂ + (x+5)H₂O. Test solution with NaOH → white Zn(OH)₂ ppt soluble in excess NaOH (amphoteric Zn²⁺).",
-                gas: "CO₂ – turns limewater milky",
-                colorChange: "white solid dissolves → colourless solution + CO₂ effervescence",
+                observation: "Carbonat kẽm bazơ tan trong axit với sủi bọt. CO₂ thoát ra — chuyển nước vôi thành sữa. Dung dịch Zn²⁺ không màu hình thành. ZnCO₃·2Zn(OH)₂·xH₂O + 6HCl → 3ZnCl₂ + CO₂ + (x+5)H₂O. Test dung dịch với NaOH → kết tủa Zn(OH)₂ trắng tan trong NaOH dư (Zn²⁺ amphoteric).",
+                gas: "CO₂ – chuyển nước vôi thành sữa",
+                colorChange: "chất rắn trắng tan → dung dịch không màu + sủi bọt CO₂",
             };
         },
         blind() {
             return {
-                observation: "Solid dissolves in acid with effervescence. Colourless gas evolved — turns limewater milky. Colourless solution forms.",
-                gas: "Colourless gas; turns limewater milky",
-                colorChange: "white solid dissolves → colourless solution + effervescence",
+                observation: "Chất rắn tan trong axit với sủi bọt. Khí không màu thoát ra — chuyển nước vôi thành sữa. Dung dịch không màu hình thành.",
+                gas: "Khí không màu; chuyển nước vôi thành sữa",
+                colorChange: "chất rắn trắng tan → dung dịch không màu + sủi bọt",
             };
         },
     },
 
-    // ── I₂ solution (direct I₂) reactions ─────────────────────────────────────
+    // ── Dung dịch I₂ (I₂ trực tiếp) phản ứng ─────────────────────────────────────
     {
         id: "qualitative/i2-starch",
         requires: ["I2_solution", "starch"],
         produce() {
             return {
-                observation: "Deep blue-black colour immediately — starch-iodine complex formed. Confirms I₂ present in solution. Decolourises on heating (complex breaks down); returns blue-black on cooling.",
+                observation: "Màu xanh đen sâu ngay lập tức — phức tinh bột-iod hình thành. Xác nhận I₂ có mặt trong dung dịch. Mất màu khi đun (phức phân hủy); trở lại xanh đen khi nguội.",
                 newColor: "#0a0a2a",
-                colorChange: "brown (I₂) → deep blue-black (starch-iodine complex)",
+                colorChange: "nâu (I₂) → xanh đen sâu (phức tinh bột-iod)",
             };
         },
         blind() {
             return {
-                observation: "Deep blue-black colour forms immediately on adding starch to the brown solution. Confirms I₂ present.",
-                colorChange: "brown → deep blue-black (starch-iodine)",
+                observation: "Màu xanh đen sâu hình thành ngay lập tức khi thêm tinh bột vào dung dịch nâu. Xác nhận I₂ có mặt.",
+                colorChange: "nâu → xanh đen sâu (tinh bột-iod)",
             };
         },
     },
@@ -2029,26 +2029,26 @@ export const REACTION_RULES = [
         requires: ["I2_solution", "Na2SO3"],
         produce() {
             return {
-                observation: "Brown I₂ solution decolourises as Na₂SO₃ reduces I₂. Na₂SO₃ + I₂ + H₂O → Na₂SO₄ + 2HI. If Na₂SO₃ in excess: solution colourless (all I₂ consumed). If I₂ in excess: yellow-brown from remaining I₂ — add starch → blue-black. This reaction is the basis for iodometric determination of Na₂SO₃·xH₂O water of crystallisation.",
+                observation: "Dung dịch I₂ nâu mất màu khi Na₂SO₃ khử I₂. Na₂SO₃ + I₂ + H₂O → Na₂SO₄ + 2HI. Nếu Na₂SO₃ dư: dung dịch không màu (tất cả I₂ tiêu thụ). Nếu I₂ dư: vàng nâu từ I₂ còn lại — thêm tinh bột → xanh đen. Phản ứng này là cơ sở cho định lượng iodometric của nước kết tinh Na₂SO₃·xH₂O.",
                 newColor: "#f5f5f5",
-                colorChange: "brown (I₂) → colourless (SO₃²⁻ reduces I₂) [yellow-brown if I₂ excess]",
+                colorChange: "nâu (I₂) → không màu (SO₃²⁻ khử I₂) [vàng nâu nếu I₂ dư]",
             };
         },
         blind() {
             return {
-                observation: "Brown solution decolourises on adding the reagent. Confirms a reducing anion. Add starch to check for remaining I₂.",
-                colorChange: "brown → colourless/pale (reducing anion present)",
+                observation: "Dung dịch nâu mất màu khi thêm thuốc thử. Xác nhận anion khử. Thêm tinh bột để kiểm tra I₂ còn lại.",
+                colorChange: "nâu → không màu/nhạt (anion khử có mặt)",
             };
         },
     },
 
-    // ── Fallbacks (last — matched only when no specific rule fires) ────────────
+    // ── Fallbacks (cuối cùng — chỉ khớp khi không có quy tắc cụ thể kích hoạt) ────────────
     {
         id: "fallback/heat",
         actionFilter: "heat",
         matches: (_chemicals, vessel) => (vessel.contents || []).length > 0,
         produce() {
-            return { observation: "Solution/mixture warms. Temperature increases." };
+            return { observation: "Dung dịch/hỗn hợp ấm. Nhiệt độ tăng." };
         },
     },
     {
@@ -2056,14 +2056,14 @@ export const REACTION_RULES = [
         actionFilter: "stir",
         matches: (_chemicals, vessel) => (vessel.contents || []).length > 0,
         produce() {
-            return { observation: "Contents mixed thoroughly. No visible change." };
+            return { observation: "Nội dung trộn kỹ. Không thay đổi nhìn thấy." };
         },
     },
     {
         id: "fallback/filter",
         actionFilter: "filter",
         produce() {
-            return { observation: "Filtration complete. Residue collected on filter paper. Filtrate collected in receiving vessel." };
+            return { observation: "Lọc hoàn tất. Cặn thu thập trên giấy lọc. Dung dịch lọc thu thập trong bình chứa." };
         },
     },
 ];

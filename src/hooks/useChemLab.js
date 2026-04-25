@@ -5,6 +5,7 @@ import { QUESTION_PAPERS } from "../data/questionPaper";
 import { simulateReaction } from "../engine/reactions";
 import { evaluateLog } from "../engine/evaluation";
 
+
 const STORAGE_KEY = "chemlab_v1";
 
 function loadSaved() {
@@ -20,7 +21,7 @@ export function useChemLab() {
     const saved = useRef(loadSaved());
     const s = saved.current;
 
-    const [activeTab, setActiveTab] = useState(() => s.activeTab ?? "paper");
+    const [activeTab, setActiveTab] = useState(() => s.activeTab ?? "lab");
     const [vessels, setVessels] = useState(() => s.vessels ?? []);
     const [selectedVessel, setSelectedVessel] = useState(null);
     const [actionLog, setActionLog] = useState(() => s.actionLog ?? []);
@@ -119,7 +120,7 @@ export function useChemLab() {
             temp: 22,
         };
         setVessels(v => [...v, newVessel]);
-        pushLog({ action: "equipment_selected", equipment: instanceLabel, details: `Added ${instanceLabel} to bench` });
+        pushLog({ action: "equipment_selected", equipment: instanceLabel, details: `đã thêm ${instanceLabel} to bench` });
     };
 
     const addChemicalToVessel = () => {
@@ -162,7 +163,7 @@ export function useChemLab() {
             }
             const tempVessel = { ...v, contents: newContents };
             const rxn = simulateReaction(tempVessel, "add");
-            if (rxn.observation) setLastObservation(`[${v.label}] Added ${amountStr} ${displayLabel}: ${rxn.observation}`);
+            if (rxn.observation) setLastObservation(`[${v.label}] Đã thêm ${amountStr} ${displayLabel}: ${rxn.observation}`);
             return {
                 ...v,
                 contents: newContents,
@@ -180,7 +181,7 @@ export function useChemLab() {
             chemical: actualChemId,
             amount: amountStr,
             vessel: vessels.find(v => v.id === selectedVessel)?.label,
-            details: `Added ${amountStr} of ${displayLabel}`,
+            details: `đã thêm ${amountStr} of ${displayLabel}`,
         });
     };
 
@@ -369,7 +370,7 @@ export function useChemLab() {
             .join("\n");
         const result = evaluateLog(actionLog, joinedNotes, paper);
         setEvaluation(result);
-        setActiveTab("evaluate");
+        setActiveTab("lab");
     };
 
     const clearBench = () => {
@@ -388,7 +389,7 @@ export function useChemLab() {
         setPartAnswers({});
         setEvaluation(null);
         setClockTime(0);
-        setActiveTab("paper");
+        setActiveTab("lab");
     };
 
     const activePaper = QUESTION_PAPERS[activePaperId] ?? QUESTION_PAPERS[0];

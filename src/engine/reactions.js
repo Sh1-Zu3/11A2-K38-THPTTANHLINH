@@ -20,14 +20,14 @@ function ruleMatches(rule, chemicals, vessel, action) {
 
 export function simulateReaction(vessel, action, params = {}) {
     const chemicals = (vessel.contents || []).map(c => c.chemical);
-    // Any content added as an unknown FA → observations must not reveal identity
+    // Bất kỳ nội dung nào được thêm như FA không biết → quan sát không được tiết lộ danh tính
     const hasUnknown = (vessel.contents || []).some(c => c.unknown);
     const base = baseResult(vessel);
     for (const rule of REACTION_RULES) {
         if (ruleMatches(rule, chemicals, vessel, action)) {
             const result = { ...base, ...rule.produce(vessel, action, params) };
-            // Merge blind overrides on top — only text/label fields; colour/temp/precipitate
-            // boolean are kept from produce() so the visual simulation still works.
+            // Hợp nhất ghi đè mù trên đỉnh — chỉ trường văn bản/nhãn; màu/nhiệt độ/kết tủa
+            // boolean được giữ từ produce() để mô phỏng trực quan vẫn hoạt động.
             if (hasUnknown && rule.blind) {
                 return { ...result, ...rule.blind(vessel, action, params) };
             }
@@ -37,7 +37,7 @@ export function simulateReaction(vessel, action, params = {}) {
     return {
         ...base,
         observation: (vessel.contents || []).length === 0
-            ? "Vessel is empty."
-            : "No reaction observed.",
+            ? "Bình chứa trống."
+            : "Không quan sát thấy phản ứng.",
     };
 }

@@ -65,12 +65,6 @@ export default function ChemLabApp() {
                     }}>
                         ⏱ {String(Math.floor(lab.clockTime / 60)).padStart(2, '0')}:{String(lab.clockTime % 60).padStart(2, '0')}
                     </div>
-                    <button className="action-btn" style={{ fontSize: 11 }} onClick={lab.undo} disabled={lab.historyIndex === 0}>
-                        {t('btn.undo')}
-                    </button>
-                    <button className="action-btn" style={{ fontSize: 11 }} onClick={lab.redo} disabled={lab.historyIndex >= lab.logHistory.length - 1}>
-                        {t('btn.redo')}
-                    </button>
                     <button
                         className="action-btn danger"
                         style={{ fontSize: 11 }}
@@ -89,31 +83,12 @@ export default function ChemLabApp() {
             {/* Tab Bar */}
             <div style={{ display: "flex", gap: 2, padding: "12px 24px 0", borderBottom: "1px solid #1a3a5a" }}>
                 {[
-                    ["paper",    t('tab.paper')],
                     ["lab",      t('tab.lab')],
-                    ["evaluate", t('tab.evaluate')],
-                    ["freelab",  t('tab.freelab')],
                 ].map(([id, label]) => (
                     <button key={id} className={`tab-btn ${lab.activeTab === id ? "active" : ""}`}
                         onClick={() => lab.setActiveTab(id)}>{label}</button>
                 ))}
-                <div style={{ flex: 1 }} />
-                <button className="action-btn success" style={{ marginBottom: 4 }} onClick={lab.runEvaluation}>
-                    {t('btn.submitEvaluate')}
-                </button>
             </div>
-
-            {/* Tab Content */}
-            {lab.activeTab === "paper" && (
-                <PaperTab
-                    activePaperId={lab.activePaperId}
-                    setActivePaperId={lab.setActivePaperId}
-                    expandedQ={lab.expandedQ}
-                    setExpandedQ={lab.setExpandedQ}
-                    partAnswers={lab.partAnswers}
-                    setPartAnswers={lab.setPartAnswers}
-                />
-            )}
 
             {lab.activeTab === "lab" && (
                 <LabTab
@@ -143,30 +118,6 @@ export default function ChemLabApp() {
                     clearBench={lab.clearBench}
                     pushLog={lab.pushLog}
                     activePaper={lab.activePaper}
-                />
-            )}
-
-            {lab.activeTab === "evaluate" && (
-                <EvaluateTab
-                    evaluation={lab.evaluation}
-                    actionLog={lab.actionLog}
-                    partAnswers={lab.partAnswers}
-                    paper={lab.activePaper}
-                    runEvaluation={lab.runEvaluation}
-                    onBack={() => { lab.setEvaluation(null); lab.setActiveTab("paper"); }}
-                    onStartFresh={lab.startFresh}
-                />
-            )}
-
-            {lab.activeTab === "freelab" && (
-                <FreeLabTab
-                    freeExperiment={lab.freeExperiment}
-                    setFreeExperiment={lab.setFreeExperiment}
-                    freeLabReport={lab.freeLabReport}
-                    setFreeLabReport={lab.setFreeLabReport}
-                    actionLog={lab.actionLog}
-                    clearLog={lab.clearLog}
-                    setActiveTab={lab.setActiveTab}
                 />
             )}
         </div>
